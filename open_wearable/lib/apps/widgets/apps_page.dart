@@ -6,6 +6,7 @@ import 'package:open_wearable/apps/seal_check/audio_response_measurement_view.da
 import 'package:open_wearable/apps/heart_tracker/widgets/heart_tracker_page.dart';
 import 'package:open_wearable/apps/posture_tracker/model/earable_attitude_tracker.dart';
 import 'package:open_wearable/apps/posture_tracker/view/posture_tracker_view.dart';
+import 'package:open_wearable/apps/mociot_demo/mociot_demo_page.dart';
 import 'package:open_wearable/apps/widgets/app_compatibility.dart';
 import 'package:open_wearable/apps/widgets/select_earable_view.dart';
 import 'package:open_wearable/apps/widgets/app_tile.dart';
@@ -219,6 +220,19 @@ final List<AppInfo> _apps = [
           right: position == DevicePosition.right ? manager : null,
         );
       },
+    ),
+  ),
+  AppInfo(
+    title: MociotDemoPage.title,
+    description: 'View live accelerometer data from an OpenEarable',
+    logoPath: '',
+    supportedDevices: mocitDemoSupportedDevices,
+    requiredCapabilities: mocitDemoRequiredCapabilities,
+    accentColor: _appAccentColor,
+    widget: SelectEarableView(
+      supportedDevicePrefixes: mocitDemoSupportedDevices,
+      requiredCapabilities: mocitDemoRequiredCapabilities,
+      startApp: (wearable, _) async => MociotDemoPage(wearable: wearable),
     ),
   ),
 ];
