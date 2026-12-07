@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/widgets/app_compatibility.dart';
 import 'package:open_wearable/view_models/sensor_configuration_provider.dart';
-import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:provider/provider.dart';
 
 final List<String> mocitDemoSupportedDevices = [
@@ -30,21 +31,14 @@ class MociotDemoPage extends StatefulWidget {
 
 /// Enables streaming for the selected sensor for the lifetime of the page.
 class _MociotDemoPageState extends State<MociotDemoPage> {
-  late final WearablesProvider _wearables;
   (Sensor, Stream<SensorValue>)? _accelerometer;
   (SensorConfiguration, SensorConfigurationValue)? _restore;
-
-  /// Checks the selected connection instance, even after the device reconnects.
-  bool _isConnected(WearablesProvider provider) => provider.wearables
-      .any((wearable) => identical(wearable, widget.wearable));
 
   @override
   void initState() {
     super.initState();
-    _wearables = context.read<WearablesProvider>();
-    if (_isConnected(_wearables)) {
-      _startStreaming();
-    }
+    // The device picker supplies a connected wearable.
+    _startStreaming();
   }
 
   /// Adds the streaming option while preserving any active recording and rate.
@@ -90,20 +84,33 @@ class _MociotDemoPageState extends State<MociotDemoPage> {
 
   @override
   void dispose() {
-    if (_restore case (final configuration, final previous)
-        when _isConnected(_wearables)) {
-      configuration.setConfiguration(previous);
+    if (_restore case (final configuration, final previous)) {
+      unawaited(
+        _restoreConfiguration(widget.wearable.deviceId, configuration, previous),
+      );
     }
     super.dispose();
   }
 
+  /// Skips the cleanup write if the device dropped off while the demo was open.
+  Future<void> _restoreConfiguration(
+    String deviceId,
+    SensorConfiguration configuration,
+    SensorConfigurationValue previous,
+  ) async {
+    try {
+      configuration.setConfiguration(previous);
+    } catch (error) {
+      debugPrint(
+        'MoCIoT Demo could not restore the sensor configuration: $error',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final connected = context.select<WearablesProvider, bool>(_isConnected);
     final Widget body;
-    if (!connected) {
-      body = const Center(child: Text('OpenEarable disconnected.'));
-    } else if (_accelerometer case (final sensor, final samples)) {
+    if (_accelerometer case (final sensor, final samples)) {
       body = ListView(
         padding: const EdgeInsets.all(16),
         children: [
