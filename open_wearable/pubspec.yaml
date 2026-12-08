@@ -34,34 +34,33 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.9
-  open_file: ^3.5.11
-  open_earable_flutter: ^2.5.0
-  universal_ble: ^2.3.0
-  permission_handler: ^12.0.1
+  open_file: ^4.0.0
+  open_earable_flutter: ^2.5.1
+  universal_ble: ^3.4.2
+  permission_handler: ^13.1.1
   flutter_platform_widgets: ^10.0.1
   provider: ^6.1.5+1
-  logger: ^2.7.0
+  logger: ^2.8.0
   community_charts_flutter: ^1.0.4
-  flutter_svg: ^2.3.0
+  flutter_svg: ^2.5.1
   flutter_colorpicker: ^1.1.0
   flutter_staggered_grid_view: ^0.7.0
-  flutter_bloc: ^9.1.1
-  fl_chart: ^1.2.0
+  flutter_bloc: ^9.1.2
+  fl_chart: ^1.3.2
   file_picker: ^13.1.0
-  mcumgr_flutter: ^0.9.1
-  path_provider: ^2.1.5
-  share_plus: ^13.3.0
-  shared_preferences: ^2.5.5
-  url_launcher: ^6.3.2
-  go_router: ^17.2.3
-  audioplayers: ^6.7.0
-  wakelock_plus: ^1.5.2
-  package_info_plus: ^10.2.1
-  sensors_plus: ^7.0.0
-  device_info_plus: ^13.2.0
-  pub_semver: ^2.2.0
-  flutter_headset_detector: ^3.1.0
-  record: ^7.0.0
+  mcumgr_flutter: ^0.10.1
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  go_router: ^17.5.0
+  audioplayers: ^6.8.1
+  wakelock_plus: ^1.8.0
+  package_info_plus: ^10.2.2
+  sensors_plus: ^7.1.1
+  device_info_plus: ^13.3.0
+  pub_semver: ^2.2.1
+  record: ^7.2.0
   path: ^1.9.1
   web: ^1.1.1
 
@@ -77,17 +76,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 dependency_overrides:
-  # 2.3.0 backport of Navideck/universal_ble#307; remove after a fixed release.
-  universal_ble:
-    git:
-      url: https://github.com/TobiasRoeddiger/universal_ble.git
-      ref: 72313c03c281f1378d3ffb669a9e5525a7a93ad3
   file_picker: 13.1.0
-  # 0.9.1 backport of nordicsemi/Flutter-nRF-Connect-Device-Manager#188.
-  mcumgr_flutter:
-    git:
-      url: https://github.com/TobiasRoeddiger/Flutter-nRF-Connect-Device-Manager.git
-      ref: 93f17ded1fc2462a2cbcaa21ece781399253bf4a
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

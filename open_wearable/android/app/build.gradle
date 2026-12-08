@@ -12,7 +12,7 @@ def customVersionCode = (int)(((new Date().getTime() / 1000) - 1749360556) / 60)
 
 android {
     namespace = "edu.kit.teco.openWearable"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -38,7 +38,7 @@ android {
             signingConfig = signingConfigs.debug
             minifyEnabled = true
             shrinkResources = true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
