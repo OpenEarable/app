@@ -494,7 +494,8 @@ class ThisDeviceSensor<SensorEvent> extends Sensor<SensorDoubleValue> {
   })  : _axisNames = axisNames,
         _axisUnits = axisUnits,
         _valueExtractor = valueExtractor,
-        _sensorStreamProvider = sensorStreamProvider {
+        _sensorStreamProvider = sensorStreamProvider,
+        super(relatedConfigurations: [config]) {
     _controller = StreamController<SensorDoubleValue>.broadcast(
       onListen: _updateSubscription,
       onCancel: _updateSubscription,
