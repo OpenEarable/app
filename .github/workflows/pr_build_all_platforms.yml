@@ -131,13 +131,6 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Install macOS pods
-        if: ${{ matrix.target == 'macos' }}
-        working-directory: open_wearable
-        run: |
-          flutter build macos --release --config-only
-          cd macos && pod install
-
       - name: Build ${{ matrix.name }} artifact
         working-directory: ${{ env.APP_DIR }}
         run: ${{ matrix.build_command }}
