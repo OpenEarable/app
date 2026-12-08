@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.9
   open_file: ^3.5.11
   open_earable_flutter: ^2.5.0
-  universal_ble: ^2.3.0
+  universal_ble: ^3.4.2
   permission_handler: ^12.0.1
   flutter_platform_widgets: ^10.0.1
   provider: ^6.1.5+1
@@ -77,12 +77,12 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 dependency_overrides:
-  # 2.3.0 backport of Navideck/universal_ble#307; remove after a fixed release.
-  universal_ble:
+  # Temporary override for OpenEarable/open_earable_flutter#160 (merged to main in #161);
+  # remove once a new pub.dev release including universal_ble ^3.4.2 is published.
+  open_earable_flutter:
     git:
-      url: https://github.com/TobiasRoeddiger/universal_ble.git
-      ref: 72313c03c281f1378d3ffb669a9e5525a7a93ad3
-  file_picker: 13.1.0
+      url: https://github.com/OpenEarable/open_earable_flutter.git
+      ref: eb3771b24940cca6ad2b16cea25be8e837fe6dcb
   # 0.9.1 backport of nordicsemi/Flutter-nRF-Connect-Device-Manager#188.
   mcumgr_flutter:
     git:

@@ -303,7 +303,8 @@ class BluetoothAutoConnector {
     _stopScanning();
 
     // Set up one disconnect listener per device id to avoid reconnection storms.
-    if (_disconnectListenerAttachedIds.add(wearable.deviceId)) {
+    final normalizedId = _normalizeDeviceId(wearable.deviceId);
+    if (_disconnectListenerAttachedIds.add(normalizedId)) {
       wearable.addDisconnectListener(() async {
         if (token != _sessionToken) {
           return;
@@ -311,7 +312,7 @@ class BluetoothAutoConnector {
         logger.i(
           "Device ${wearable.name} disconnected. Initiating reconnection scan.",
         );
-        _disconnectListenerAttachedIds.remove(wearable.deviceId);
+        _disconnectListenerAttachedIds.remove(normalizedId);
         _markDisconnected(
           deviceId: wearable.deviceId,
           deviceName: wearable.name,
