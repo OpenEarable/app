@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/seal_check/audio_response_measurement_view.dart';
@@ -157,12 +156,12 @@ final List<AppInfo> _apps = [
           }
 
           if (ppgSensor == null) {
-            return PlatformScaffold(
-              appBar: PlatformAppBar(
-                title: PlatformText('Heart Tracker'),
+            return Scaffold(
+              appBar: AppBar(
+                title: Text('Heart Tracker'),
               ),
               body: Center(
-                child: PlatformText('No PPG sensor found on this wearable'),
+                child: Text('No PPG sensor found on this wearable'),
               ),
             );
           }
@@ -187,12 +186,12 @@ final List<AppInfo> _apps = [
             opticalTemperatureSensor: opticalTemperatureSensor,
           );
         }
-        return PlatformScaffold(
-          appBar: PlatformAppBar(
-            title: PlatformText("Heart Tracker"),
+        return Scaffold(
+          appBar: AppBar(
+            title: Text("Heart Tracker"),
           ),
           body: Center(
-            child: PlatformText("No PPG Sensor Found"),
+            child: Text("No PPG Sensor Found"),
           ),
         );
       },
@@ -269,14 +268,14 @@ class AppsPage extends StatelessWidget {
     }
     final orderedApps = [...enabledApps, ...disabledApps];
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
-        title: PlatformText("Apps"),
-        trailingActions: [
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Apps"),
+        actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          PlatformIconButton(
-            icon: Icon(context.platformIcons.bluetooth),
+          IconButton(
+            icon: Icon(Icons.bluetooth),
             onPressed: () {
               context.push('/connect-devices');
             },

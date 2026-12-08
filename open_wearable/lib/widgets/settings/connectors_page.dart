@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_wearable/models/connector_settings.dart';
 import 'package:open_wearable/models/network/device_ip_address.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -306,8 +305,8 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text(ConnectorBranding.pluralLabel),
       ),
       body: _isLoading
@@ -515,14 +514,14 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
             Row(
               children: [
                 Expanded(
-                  child: PlatformTextButton(
+                  child: TextButton(
                     onPressed: _isSaving ? null : _resetSettingsToDefaults,
                     child: const Text('Reset to Defaults'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: PlatformElevatedButton(
+                  child: ElevatedButton(
                     onPressed:
                         _isSaving || !hasPendingChanges ? null : _saveSettings,
                     child: Text(_isSaving ? 'Saving...' : 'Save & Apply'),

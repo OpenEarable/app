@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/permissions_helper.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,8 +28,8 @@ class PermissionsWelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text('Welcome'),
       ),
@@ -85,7 +84,7 @@ class PermissionsWelcomePage extends StatelessWidget {
                         ),
                         const Spacer(),
                         const SizedBox(height: 32),
-                        PlatformElevatedButton(
+                        ElevatedButton(
                           onPressed: () => _continue(context),
                           child: const Text('Get Started'),
                         ),
@@ -364,8 +363,8 @@ class _BluetoothPermissionsPageState extends State<BluetoothPermissionsPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text('Bluetooth Permission'),
       ),
@@ -397,7 +396,7 @@ class _BluetoothPermissionsPageState extends State<BluetoothPermissionsPage>
               ),
               const Spacer(),
               const SizedBox(height: 32),
-              PlatformElevatedButton(
+              ElevatedButton(
                 onPressed: _requestInProgress ? null : _request,
                 child: Text(
                   _requestInProgress
@@ -408,7 +407,7 @@ class _BluetoothPermissionsPageState extends State<BluetoothPermissionsPage>
                 ),
               ),
               const SizedBox(height: 8),
-              PlatformTextButton(
+              TextButton(
                 onPressed: _requestInProgress ? null : _completeOnboarding,
                 child: const Text('Skip for now'),
               ),
@@ -506,8 +505,8 @@ class _MicrophonePermissionsPageState extends State<MicrophonePermissionsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         automaticallyImplyLeading: false,
         title: const Text('Microphone Permission'),
       ),
@@ -535,14 +534,14 @@ class _MicrophonePermissionsPageState extends State<MicrophonePermissionsPage> {
               ),
               const Spacer(),
               const SizedBox(height: 32),
-              PlatformElevatedButton(
+              ElevatedButton(
                 onPressed: _requestInProgress ? null : _request,
                 child: Text(
                   _requestInProgress ? 'Requesting...' : 'Enable Microphone',
                 ),
               ),
               const SizedBox(height: 8),
-              PlatformTextButton(
+              TextButton(
                 onPressed: _requestInProgress ? null : _completeOnboarding,
                 child: const Text('Skip for now'),
               ),

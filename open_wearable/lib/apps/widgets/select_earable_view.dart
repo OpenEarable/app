@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/widgets/app_compatibility.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
@@ -38,9 +37,9 @@ class _SelectEarableViewState extends State<SelectEarableView> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
-        title: PlatformText('Select Wearable'),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Select Wearable'),
       ),
       body: Consumer<WearablesProvider>(
         builder: (context, wearablesProvider, _) {
@@ -78,7 +77,7 @@ class _SelectEarableViewState extends State<SelectEarableView> {
                 minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: SizedBox(
                   width: double.infinity,
-                  child: PlatformElevatedButton(
+                  child: ElevatedButton(
                     onPressed: hasSelectedCompatibleWearable && !_isStartingApp
                         ? () => _startSelectedApp(
                               wearablesProvider,
@@ -89,9 +88,9 @@ class _SelectEarableViewState extends State<SelectEarableView> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: PlatformCircularProgressIndicator(),
+                            child: CircularProgressIndicator(),
                           )
-                        : PlatformText('Start App'),
+                        : Text('Start App'),
                   ),
                 ),
               ),
@@ -289,8 +288,7 @@ class _SelectEarableViewState extends State<SelectEarableView> {
     });
 
     navigator.push(
-      platformPageRoute(
-        context: context,
+      MaterialPageRoute(
         builder: (context) => const _AppStartupLoadingScreen(),
       ),
     );
@@ -306,8 +304,7 @@ class _SelectEarableViewState extends State<SelectEarableView> {
       }
 
       navigator.pushReplacement(
-        platformPageRoute(
-          context: context,
+        MaterialPageRoute(
           builder: (context) => ChangeNotifierProvider.value(
             value: sensorConfigProvider,
             child: app,
@@ -334,15 +331,15 @@ class _AppStartupLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text('Starting App'),
       ),
       body: const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PlatformCircularProgressIndicator(),
+            CircularProgressIndicator(),
             SizedBox(height: 12),
             Text('Preparing app...'),
           ],

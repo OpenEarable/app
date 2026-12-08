@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/widgets/recording_activity_indicator.dart';
 
 class LocalRecorderRecordingCard extends StatelessWidget {

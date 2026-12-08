@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/widgets/app_banner.dart';
 import 'package:provider/provider.dart';
 

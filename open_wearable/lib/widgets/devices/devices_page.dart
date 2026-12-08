@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -60,14 +59,14 @@ class _DevicesPageState extends State<DevicesPage> {
     BuildContext context,
     WearablesProvider wearablesProvider,
   ) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
-        title: PlatformText("Devices"),
-        trailingActions: [
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Devices"),
+        actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          PlatformIconButton(
-            icon: Icon(context.platformIcons.bluetooth),
+          IconButton(
+            icon: Icon(Icons.bluetooth),
             onPressed: () {
               context.push('/connect-devices');
             },
@@ -195,7 +194,7 @@ class _DevicesPageState extends State<DevicesPage> {
             if (index == groups.length) {
               return GestureDetector(
                 onTap: () {
-                  showPlatformModalSheet(
+                  showModalBottomSheet(
                     context: context,
                     builder: (context) => const ConnectDevicesPage(),
                   );
@@ -210,10 +209,10 @@ class _DevicesPageState extends State<DevicesPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          PlatformIcons(context).add,
+                          Icons.add,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        PlatformText(
+                        Text(
                           "Connect Device",
                           style: Theme.of(context)
                               .textTheme
@@ -601,14 +600,12 @@ class DeviceRow extends StatelessWidget {
     final leftDevice = group.leftDevice ?? devices.first;
     final rightDevice = group.rightDevice ?? devices.last;
 
-    await showPlatformModalSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
-      material: MaterialModalSheetData(
-        isScrollControlled: true,
-        showDragHandle: true,
-        isDismissible: true,
-        enableDrag: true,
-      ),
+      isScrollControlled: true,
+      showDragHandle: true,
+      isDismissible: true,
+      enableDrag: true,
       builder: (sheetContext) => _PairedDeviceSheet(
         title: group.displayName,
         leftDevice: leftDevice,

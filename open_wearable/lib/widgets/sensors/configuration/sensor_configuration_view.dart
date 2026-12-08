@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/app_store_preview.dart';
@@ -260,9 +259,9 @@ class SensorConfigurationView extends StatelessWidget {
     BuildContext context, {
     required List<_ConfigApplyTarget> targets,
   }) {
-    return PlatformElevatedButton(
+    return ElevatedButton(
       onPressed: () => _applyConfigurations(context, targets: targets),
-      child: PlatformText('Apply Profiles'),
+      child: Text('Apply Profiles'),
     );
   }
 
@@ -306,7 +305,7 @@ class SensorConfigurationView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  PlatformSwitch(
+                  Switch(
                     value: isFixed,
                     onChanged:
                         AppStorePreviewWearable.setPostureImuFixedModeEnabled,
@@ -613,7 +612,7 @@ class SensorConfigurationView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Center(
-                    child: PlatformText(
+                    child: Text(
                       "No devices connected",
                       style: Theme.of(context).textTheme.titleLarge,
                     ),

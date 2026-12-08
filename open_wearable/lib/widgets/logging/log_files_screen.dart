@@ -1,8 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -38,13 +36,13 @@ class LogFilesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text('Log files'),
-        trailingActions: <Widget>[
-          PlatformIconButton(
+        actions: <Widget>[
+          IconButton(
             padding: EdgeInsets.zero,
-            icon: Icon(context.platformIcons.delete),
+            icon: Icon(Icons.delete),
             onPressed: () async {
               final manager = context.read<LogFileManager>();
 
@@ -53,22 +51,19 @@ class LogFilesScreen extends StatelessWidget {
 
               if (!context.mounted) return;
 
-              final confirmed = await showPlatformDialog<bool>(
+              final confirmed = await showDialog<bool>(
                 context: context,
-                builder: (ctx) => PlatformAlertDialog(
+                builder: (ctx) => AlertDialog(
                   title: const Text('Clear all logs?'),
                   content: const Text(
                     'This will permanently delete all log files.',
                   ),
                   actions: [
-                    PlatformDialogAction(
+                    TextButton(
                       child: const Text('Cancel'),
                       onPressed: () => Navigator.of(ctx).pop(false),
                     ),
-                    PlatformDialogAction(
-                      cupertino: (_, __) =>
-                          CupertinoDialogActionData(isDefaultAction: true),
-                      material: (_, __) => MaterialDialogActionData(),
+                    TextButton(
                       child: const Text('Delete'),
                       onPressed: () => Navigator.of(ctx).pop(true),
                     ),
@@ -92,7 +87,7 @@ class LogFilesScreen extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
-                    child: PlatformCircularProgressIndicator(),
+                    child: CircularProgressIndicator(),
                   );
                 }
 
@@ -125,11 +120,11 @@ class LogFilesScreen extends StatelessWidget {
                     final subtitle =
                         '${modified.toLocal().toIso8601String()} • $size';
 
-                    return PlatformListTile(
+                    return ListTile(
                       title: Text(file.path.split(Platform.pathSeparator).last),
                       subtitle: Text(subtitle),
                       leading: Icon(Icons.insert_drive_file),
-                      trailing: PlatformIconButton(
+                      trailing: IconButton(
                         padding: EdgeInsets.zero,
                         icon: Icon(Icons.more_vert),
                         onPressed: () => _showFileActionsSheet(
@@ -225,56 +220,29 @@ class LogFilesScreen extends StatelessWidget {
     LogFileManager manager,
     String subtitle,
   ) {
-    showPlatformModalSheet(
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => PlatformWidget(
-        material: (_, __) => SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.ios_share),
-                title: const Text('Share'),
-                subtitle: Text(subtitle),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await _shareFile(file);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete),
-                title: const Text('Delete'),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await manager.deleteLogFile(file);
-                },
-              ),
-            ],
-          ),
-        ),
-        cupertino: (_, __) => CupertinoActionSheet(
-          title: Text(file.path.split('/').last),
-          message: Text(subtitle),
-          actions: [
-            CupertinoActionSheetAction(
-              onPressed: () async {
+      builder: (ctx) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.ios_share),
+              title: const Text('Share'),
+              subtitle: Text(subtitle),
+              onTap: () async {
                 Navigator.of(ctx).pop();
                 await _shareFile(file);
               },
-              child: const Text('Share'),
             ),
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () async {
+            ListTile(
+              leading: const Icon(Icons.delete),
+              title: const Text('Delete'),
+              onTap: () async {
                 Navigator.of(ctx).pop();
                 await manager.deleteLogFile(file);
               },
-              child: const Text('Delete'),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
         ),
       ),
     );
