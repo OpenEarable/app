@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.2.3
+          ruby-version: '3.2'
       - run: ruby .github/scripts/test/app_store_connect_release_test.rb
       - run: bash -n .github/scripts/apple_archive.sh
 
