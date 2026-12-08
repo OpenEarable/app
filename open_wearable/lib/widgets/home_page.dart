@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/apps/widgets/apps_page.dart';
 import 'package:open_wearable/widgets/devices/devices_page.dart';
@@ -27,7 +26,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final PlatformTabController _tabController;
   late final SensorPageController _sensorPageController;
   late final List<_HomeDestination> _destinations;
   late final List<Widget> _sections;
@@ -43,12 +41,9 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    final initialIndex = _normalizeSectionIndex(widget.initialSectionIndex);
-    _selectedIndex = initialIndex;
+    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
 
-    _tabController = PlatformTabController(initialIndex: initialIndex);
     _sensorPageController = SensorPageController();
-    _tabController.addListener(_syncSelectedIndex);
 
     _destinations = const [
       _HomeDestination(
@@ -103,18 +98,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    final nextIndex = _normalizeSectionIndex(widget.initialSectionIndex);
-    if (_selectedIndex != nextIndex) {
-      _selectedIndex = nextIndex;
-    }
-    _tabController.setIndex(context, nextIndex);
-  }
-
-  @override
-  void dispose() {
-    _tabController.removeListener(_syncSelectedIndex);
-    _tabController.dispose();
-    super.dispose();
+    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
   }
 
   @override
@@ -124,26 +108,29 @@ class _HomePageState extends State<HomePage> {
         if (constraints.maxWidth >= _largeScreenBreakpoint) {
           return _buildLargeScreenLayout(context);
         }
-        return _buildCompactLayout(context);
+        return _buildCompactLayout();
       },
     );
   }
 
-  Widget _buildCompactLayout(BuildContext context) {
-    return PlatformTabScaffold(
-      tabController: _tabController,
-      items: _destinations
-          .map(
-            (destination) => BottomNavigationBarItem(
+  /// Builds the bottom navigation used on compact screens.
+  Widget _buildCompactLayout() {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _sections,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _selectSection,
+        destinations: [
+          for (final destination in _destinations)
+            NavigationDestination(
               icon: Icon(destination.icon),
-              activeIcon: Icon(destination.selectedIcon),
+              selectedIcon: Icon(destination.selectedIcon),
               label: destination.title,
             ),
-          )
-          .toList(),
-      bodyBuilder: (context, index) => IndexedStack(
-        index: index,
-        children: _sections,
+        ],
       ),
     );
   }
@@ -151,13 +138,13 @@ class _HomePageState extends State<HomePage> {
   Widget _buildLargeScreenLayout(BuildContext context) {
     final bool useExtendedRail = MediaQuery.of(context).size.width >= 1280;
 
-    return PlatformScaffold(
+    return Scaffold(
       body: SafeArea(
         child: Row(
           children: [
             NavigationRail(
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => _selectSection(context, index),
+              onDestinationSelected: _selectSection,
               labelType: useExtendedRail ? null : NavigationRailLabelType.all,
               extended: useExtendedRail,
               leading: Padding(
@@ -187,22 +174,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _syncSelectedIndex() {
-    if (!mounted) return;
-    final int controllerIndex = _tabController.index(context);
-    if (_selectedIndex != controllerIndex) {
-      setState(() {
-        _selectedIndex = controllerIndex;
-      });
-    }
-  }
-
   void _jumpToSection(int index) {
     if (!mounted) return;
-    _selectSection(context, index);
+    _selectSection(index);
   }
 
-  void _selectSection(BuildContext context, int index) {
+  void _selectSection(int index) {
     if (index < 0 || index >= _sections.length) return;
 
     if (_selectedIndex != index) {
@@ -210,7 +187,6 @@ class _HomePageState extends State<HomePage> {
         _selectedIndex = index;
       });
     }
-    _tabController.setIndex(context, index);
   }
 
   void _openConnectDevices() {
@@ -220,7 +196,7 @@ class _HomePageState extends State<HomePage> {
 
   void _openSensorsTab(int tabIndex) {
     if (!mounted) return;
-    _selectSection(context, _sensorsIndex);
+    _selectSection(_sensorsIndex);
     _sensorPageController.openTab(tabIndex);
   }
 

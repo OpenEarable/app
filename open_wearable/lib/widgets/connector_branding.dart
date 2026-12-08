@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared visual identity for connector entry points and status surfaces.
 class ConnectorBranding {

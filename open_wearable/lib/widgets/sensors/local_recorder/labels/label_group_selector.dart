@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/labels/label_groups_page.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/labels/label_group_dropdown.dart';
 import 'package:provider/provider.dart';
@@ -37,8 +36,7 @@ class LabelGroupSelector extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  platformPageRoute(
-                    context: context,
+                  MaterialPageRoute(
                     builder: (context) => LabelGroupsPage(),
                   ),
                 );

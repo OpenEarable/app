@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -118,9 +117,9 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
 
   /// Asks the user to confirm the destructive slot erase operation.
   Future<bool> _confirmEraseSlot(FirmwareSlotInfo slot) async {
-    final result = await showPlatformDialog<bool>(
+    final result = await showDialog<bool>(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Erase Firmware Slot?'),
         content: Text(
           'This erases image ${slot.image}, slot ${slot.slot} from the '
@@ -128,14 +127,11 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
           'updates.',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDestructiveAction: true,
-            ),
+          TextButton(
             child: const Text('Erase'),
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -176,8 +172,8 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text('Image Slots'),
       ),
       body: FutureBuilder<List<FirmwareSlotInfo>>(

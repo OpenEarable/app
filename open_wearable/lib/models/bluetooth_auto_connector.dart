@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -486,25 +485,25 @@ class BluetoothAutoConnector {
       DialogRoute<void>(
         context: navCtx,
         barrierDismissible: true,
-        builder: (_) => PlatformAlertDialog(
-          title: PlatformText("Permissions Required"),
-          content: PlatformText(
+        builder: (_) => AlertDialog(
+          title: Text("Permissions Required"),
+          content: Text(
             "This app requires Bluetooth and Location permissions to function properly.\n"
             "Location access is needed for Bluetooth scanning to work. Please enable both "
             "Bluetooth and Location services and grant the necessary permissions.\n"
             "No data will be collected or sent to any server and will remain only on your device.",
           ),
           actions: [
-            PlatformDialogAction(
+            TextButton(
               onPressed: nav.pop,
-              child: PlatformText("Cancel"),
+              child: Text("Cancel"),
             ),
-            PlatformDialogAction(
+            TextButton(
               onPressed: () async {
                 nav.pop();
                 await openAppSettings();
               },
-              child: PlatformText("Open Settings"),
+              child: Text("Open Settings"),
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/app_upgrade_highlight.dart';
 
 /// Central registry for version-specific post-upgrade announcements.

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 import 'package:open_wearable/models/labels/label_group.dart';
@@ -53,14 +52,14 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
   /// Helper to show cross-platform error dialogs instead of SnackBars
   Future<void> _showErrorDialog(String message) async {
     if (!mounted) return;
-    await showPlatformDialog(
+    await showDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
-        title: PlatformText('Error'),
-        content: PlatformText(message),
+      builder: (_) => AlertDialog(
+        title: Text('Error'),
+        content: Text(message),
         actions: [
-          PlatformDialogAction(
-            child: PlatformText('OK'),
+          TextButton(
+            child: Text('OK'),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -89,23 +88,20 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
   ) async {
     if (!mounted) return false;
     final name = entity.name;
-    final shouldDelete = await showPlatformDialog<bool>(
+    final shouldDelete = await showDialog<bool>(
           context: context,
-          builder: (_) => PlatformAlertDialog(
-            title: PlatformText('Delete recording?'),
-            content: PlatformText(
+          builder: (_) => AlertDialog(
+            title: Text('Delete recording?'),
+            content: Text(
               'This will permanently delete "$name" and all contained files.',
             ),
             actions: [
-              PlatformDialogAction(
-                child: PlatformText('Cancel'),
+              TextButton(
+                child: Text('Cancel'),
                 onPressed: () => Navigator.pop(context, false),
               ),
-              PlatformDialogAction(
-                cupertino: (_, __) => CupertinoDialogActionData(
-                  isDestructiveAction: true,
-                ),
-                child: PlatformText('Delete'),
+              TextButton(
+                child: Text('Delete'),
                 onPressed: () => Navigator.pop(context, true),
               ),
             ],
@@ -453,19 +449,19 @@ Future<bool> _askOverwriteConfirmation(
   return await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: PlatformText('Directory not empty'),
-          content: PlatformText(
+          title: Text('Directory not empty'),
+          content: Text(
               '"$dirPath" already contains files or folders.\n\n'
               'New sensor files will be added; existing files with the same '
               'names will be overwritten. Continue anyway?'),
           actions: [
-            PlatformTextButton(
+            TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: PlatformText('Cancel'),
+              child: Text('Cancel'),
             ),
-            PlatformTextButton(
+            TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: PlatformText('Continue'),
+              child: Text('Continue'),
             ),
           ],
         ),

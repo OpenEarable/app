@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -88,9 +87,9 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
 
   void _handleProceed() {
     if (_currentBatteryLevel == null) {
-      showPlatformDialog(
+      showDialog(
         context: context,
-        builder: (_) => PlatformAlertDialog(
+        builder: (_) => AlertDialog(
           title: const Text('Battery level unknown'),
           content: Text(
             'Unable to read the current battery level.\n\n'
@@ -99,14 +98,11 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
             'Do you want to proceed anyway?',
           ),
           actions: <Widget>[
-            PlatformDialogAction(
-              cupertino: (_, __) => CupertinoDialogActionData(),
+            TextButton(
               child: const Text('Cancel'),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            PlatformDialogAction(
-              cupertino: (_, __) =>
-                  CupertinoDialogActionData(isDestructiveAction: true),
+            TextButton(
               child: const Text('Proceed Anyway'),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -124,9 +120,9 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
   }
 
   void _showLowBatteryWarning() {
-    showPlatformDialog(
+    showDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Battery level too low'),
         content: Text(
           'Your OpenEarable battery level is $_currentBatteryLevel%, which is '
@@ -135,16 +131,11 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
           'Please charge your device before continuing.',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDefaultAction: true,
-            ),
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) =>
-                CupertinoDialogActionData(isDestructiveAction: true),
+          TextButton(
             child: const Text('Force Update Anyway'),
             onPressed: () {
               Navigator.of(context).pop();
@@ -157,9 +148,9 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
   }
 
   void _showFinalBrickingWarning() {
-    showPlatformDialog(
+    showDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Critical warning'),
         content: Text(
           'FINAL WARNING: Proceeding with $_currentBatteryLevel% battery can '
@@ -167,16 +158,11 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
           'Are you absolutely sure you want to continue?',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDefaultAction: true,
-            ),
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) =>
-                CupertinoDialogActionData(isDestructiveAction: true),
+          TextButton(
             child: const Text('I Understand, Proceed'),
             onPressed: () {
               Navigator.of(context).pop();
@@ -193,8 +179,8 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text('Update Instructions'),
       ),
       body: ListView(

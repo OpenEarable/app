@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mcumgr_flutter/mcumgr_flutter.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -303,25 +302,22 @@ class _UpdateStepViewState extends State<UpdateStepView> {
     final supportsSlotInfo =
         wearable?.hasCapability<FotaSlotInfoCapability>() ?? false;
 
-    final action = await showPlatformDialog<_LoopWarningAction>(
+    final action = await showDialog<_LoopWarningAction>(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Firmware update may be stuck'),
         content: Text(
           '$details\n\n'
           '${supportsSlotInfo ? 'You can inspect the reported image slots for recovery hints, or ignore this warning and continue waiting.' : 'You can ignore this warning and continue waiting.'}',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Ignore'),
             onPressed: () =>
                 Navigator.of(context).pop(_LoopWarningAction.ignore),
           ),
           if (supportsSlotInfo)
-            PlatformDialogAction(
-              cupertino: (_, __) => CupertinoDialogActionData(
-                isDefaultAction: true,
-              ),
+            TextButton(
               child: const Text('Open Image Slots'),
               onPressed: () =>
                   Navigator.of(context).pop(_LoopWarningAction.openSlots),
@@ -380,22 +376,19 @@ class _UpdateStepViewState extends State<UpdateStepView> {
   /// Requests explicit confirmation before aborting an active update.
   Future<void> _confirmAbortUpdate(BuildContext context) async {
     final updateBloc = this.context.read<UpdateBloc>();
-    final shouldAbort = await showPlatformDialog<bool>(
+    final shouldAbort = await showDialog<bool>(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Abort firmware update?'),
         content: const Text(
           'Aborting a firmware update can leave the device in an incomplete state until the update is started again.\n\nDo you want to abort the update now?',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Keep Updating'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDestructiveAction: true,
-            ),
+          TextButton(
             child: const Text('Abort Update'),
             onPressed: () => Navigator.of(context).pop(true),
           ),

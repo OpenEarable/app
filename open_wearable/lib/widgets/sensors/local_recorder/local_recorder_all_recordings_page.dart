@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_file_actions.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_models.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_recording_folder_card.dart';
@@ -99,23 +98,20 @@ class _LocalRecorderAllRecordingsPageState
     if (_isBusy || _selectedFolderPaths.isEmpty) return;
 
     final count = _selectedFolderPaths.length;
-    final shouldDelete = await showPlatformDialog<bool>(
+    final shouldDelete = await showDialog<bool>(
           context: context,
-          builder: (_) => PlatformAlertDialog(
-            title: PlatformText('Delete recordings?'),
-            content: PlatformText(
+          builder: (_) => AlertDialog(
+            title: Text('Delete recordings?'),
+            content: Text(
               'This will permanently delete $count recording folder${count == 1 ? '' : 's'}.',
             ),
             actions: [
-              PlatformDialogAction(
-                child: PlatformText('Cancel'),
+              TextButton(
+                child: Text('Cancel'),
                 onPressed: () => Navigator.pop(context, false),
               ),
-              PlatformDialogAction(
-                cupertino: (_, __) => CupertinoDialogActionData(
-                  isDestructiveAction: true,
-                ),
-                child: PlatformText('Delete'),
+              TextButton(
+                child: Text('Delete'),
                 onPressed: () => Navigator.pop(context, true),
               ),
             ],
@@ -144,23 +140,20 @@ class _LocalRecorderAllRecordingsPageState
 
   Future<void> _deleteSingleFolder(LocalRecorderRecordingFolder folder) async {
     final name = folder.name;
-    final shouldDelete = await showPlatformDialog<bool>(
+    final shouldDelete = await showDialog<bool>(
           context: context,
-          builder: (_) => PlatformAlertDialog(
-            title: PlatformText('Delete recording?'),
-            content: PlatformText(
+          builder: (_) => AlertDialog(
+            title: Text('Delete recording?'),
+            content: Text(
               'This will permanently delete "$name" and all contained files.',
             ),
             actions: [
-              PlatformDialogAction(
-                child: PlatformText('Cancel'),
+              TextButton(
+                child: Text('Cancel'),
                 onPressed: () => Navigator.pop(context, false),
               ),
-              PlatformDialogAction(
-                cupertino: (_, __) => CupertinoDialogActionData(
-                  isDestructiveAction: true,
-                ),
-                child: PlatformText('Delete'),
+              TextButton(
+                child: Text('Delete'),
                 onPressed: () => Navigator.pop(context, true),
               ),
             ],
@@ -184,14 +177,14 @@ class _LocalRecorderAllRecordingsPageState
 
   Future<void> _showErrorDialog(String message) async {
     if (!mounted) return;
-    await showPlatformDialog(
+    await showDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
-        title: PlatformText('Error'),
-        content: PlatformText(message),
+      builder: (_) => AlertDialog(
+        title: Text('Error'),
+        content: Text(message),
         actions: [
-          PlatformDialogAction(
-            child: PlatformText('OK'),
+          TextButton(
+            child: Text('OK'),
             onPressed: () => Navigator.pop(context),
           ),
         ],
@@ -203,21 +196,21 @@ class _LocalRecorderAllRecordingsPageState
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: Text(
           _selectionMode && _selectedFolderPaths.isNotEmpty
               ? '${_selectedFolderPaths.length} selected'
               : 'All recordings',
         ),
-        trailingActions: [
+        actions: [
           if (_selectionMode && _selectedFolderPaths.isNotEmpty)
-            PlatformIconButton(
+            IconButton(
               icon: const Icon(Icons.ios_share),
               onPressed: _isBusy ? null : _shareSelectedFolders,
             ),
           if (_selectionMode && _selectedFolderPaths.isNotEmpty)
-            PlatformIconButton(
+            IconButton(
               icon: Icon(
                 Icons.delete_outline,
                 color: colorScheme.error,
@@ -225,7 +218,7 @@ class _LocalRecorderAllRecordingsPageState
               onPressed: _isBusy ? null : _deleteSelectedFolders,
             ),
           if (_selectionMode)
-            PlatformIconButton(
+            IconButton(
               icon: const Icon(Icons.close),
               onPressed: _isBusy
                   ? null
@@ -235,7 +228,7 @@ class _LocalRecorderAllRecordingsPageState
                       }),
             ),
           if (!_selectionMode)
-            PlatformIconButton(
+            IconButton(
               icon: const Icon(Icons.checklist),
               onPressed: _isBusy
                   ? null
@@ -243,7 +236,7 @@ class _LocalRecorderAllRecordingsPageState
                         _isSelectionMode = true;
                       }),
             ),
-          PlatformIconButton(
+          IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _isBusy ? null : _loadRecordings,
           ),

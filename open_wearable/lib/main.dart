@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:universal_ble/universal_ble.dart';
@@ -178,13 +177,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           context: rootNavigatorKey
               .currentContext!, // from navigator, not this widget
           barrierDismissible: true,
-          builder: (_) => PlatformAlertDialog(
+          builder: (_) => AlertDialog(
             title: const Text('Firmware unsupported'),
             content: getUnsupportedAlertText(evt),
             actions: <Widget>[
-              PlatformDialogAction(
-                cupertino: (_, __) =>
-                    CupertinoDialogActionData(isDefaultAction: true),
+              TextButton(
                 child: const Text('OK'),
                 // Close via navigator state; no widget context
                 onPressed: () => rootNavigatorKey.currentState?.pop(),
@@ -208,20 +205,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           DialogRoute<void>(
             context: rootNavigatorKey.currentContext!,
             barrierDismissible: true,
-            builder: (dialogContext) => PlatformAlertDialog(
+            builder: (dialogContext) => AlertDialog(
               title: const Text('Firmware Update Available'),
               content: Text(
                 'A newer firmware version (${event.latestVersion}) is available. You are using version ${event.currentVersion}.',
               ),
               actions: [
-                PlatformDialogAction(
-                  cupertino: (_, __) => CupertinoDialogActionData(),
+                TextButton(
                   child: const Text('Later'),
                   onPressed: () => rootNavigatorKey.currentState?.pop(),
                 ),
-                PlatformDialogAction(
-                  cupertino: (_, __) =>
-                      CupertinoDialogActionData(isDefaultAction: true),
+                TextButton(
                   child: const Text('Update Now'),
                   onPressed: () {
                     // Set the selected peripheral for firmware update
@@ -1007,29 +1001,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformProvider(
-      settings: PlatformSettingsData(
-        platformStyle: const PlatformStyleData(
-          ios: PlatformStyle.Material,
-          macos: PlatformStyle.Material,
-        ),
-      ),
-      builder: (context) => PlatformTheme(
-        materialLightTheme: AppTheme.lightTheme(),
-        materialDarkTheme: AppTheme.darkTheme(),
-        themeMode: ThemeMode.light,
-        builder: (context) => GlobalAppBannerOverlay(
-          child: PlatformApp.router(
-            routerConfig: router,
-            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              DefaultMaterialLocalizations.delegate,
-              DefaultWidgetsLocalizations.delegate,
-              DefaultCupertinoLocalizations.delegate,
-            ],
-            title: 'OpenWearables',
-          ),
-        ),
-      ),
+    return MaterialApp.router(
+      title: 'OpenWearables',
+      theme: AppTheme.lightTheme(),
+      darkTheme: AppTheme.darkTheme(),
+      themeMode: ThemeMode.light,
+      localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
+      routerConfig: router,
+      builder: (context, child) => GlobalAppBannerOverlay(child: child!),
     );
   }
 }
