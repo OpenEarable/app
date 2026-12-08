@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/posture_tracker/model/earable_attitude_tracker.dart';
 import 'package:open_wearable/apps/posture_tracker/model/bad_posture_reminder.dart';
@@ -71,16 +70,15 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
         BadPostureReminder(attitudeTracker: widget._tracker),
       ),
       builder: (context, child) => Consumer<PostureTrackerViewModel>(
-        builder: (context, postureTrackerViewModel, child) => PlatformScaffold(
-          appBar: PlatformAppBar(
+        builder: (context, postureTrackerViewModel, child) => Scaffold(
+          appBar: AppBar(
             title: const Text('Posture Tracker'),
-            trailingActions: [
-              PlatformIconButton(
+            actions: [
+              IconButton(
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () {
                   Navigator.of(context).push(
-                    platformPageRoute<void>(
-                      context: context,
+                    MaterialPageRoute<void>(
                       builder: (context) =>
                           SettingsView(postureTrackerViewModel),
                     ),
@@ -275,7 +273,7 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
                   children: [
                     SizedBox(
                       width: double.infinity,
-                      child: PlatformElevatedButton(
+                      child: ElevatedButton(
                         onPressed: postureTrackerViewModel.isAvailable
                             ? () {
                                 if (postureTrackerViewModel.isTracking) {
@@ -285,8 +283,10 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
                                 postureTrackerViewModel.startTracking();
                               }
                             : null,
-                        color: postureTrackerViewModel.isTracking
-                            ? colorScheme.error
+                        style: postureTrackerViewModel.isTracking
+                            ? ElevatedButton.styleFrom(
+                                backgroundColor: colorScheme.error,
+                              )
                             : null,
                         child: Text(
                           postureTrackerViewModel.isTracking
@@ -298,7 +298,7 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
                     const SizedBox(height: 6),
                     SizedBox(
                       width: double.infinity,
-                      child: PlatformTextButton(
+                      child: TextButton(
                         onPressed: postureTrackerViewModel.isTracking
                             ? postureTrackerViewModel.calibrate
                             : null,

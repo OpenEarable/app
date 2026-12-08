@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/app_upgrade_registry.dart';
@@ -15,9 +15,7 @@ import 'package:open_wearable/widgets/settings/general_settings_page.dart';
 import 'package:open_wearable/widgets/startup/startup_loading_page.dart';
 import 'package:open_wearable/widgets/updates/app_upgrade_history_page.dart';
 import 'dart:io' show Platform;
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_wearable/widgets/updates/app_upgrade_page.dart';
 
 /// Global navigator key for go_router
@@ -39,19 +37,17 @@ void _showUnsupportedFotaDialog() {
     }
 
     try {
-      await showPlatformDialog<void>(
+      await showDialog<void>(
         context: ctx,
-        builder: (_) => PlatformAlertDialog(
-          title: PlatformText('Firmware Update'),
-          content: PlatformText(
+        builder: (_) => AlertDialog(
+          title: Text('Firmware Update'),
+          content: Text(
             'Firmware update is not supported on this platform. '
             'Please use an Android device or J-Link to update the firmware.',
           ),
           actions: <Widget>[
-            PlatformDialogAction(
-              cupertino: (_, __) =>
-                  CupertinoDialogActionData(isDefaultAction: true),
-              child: PlatformText('OK'),
+            TextButton(
+              child: Text('OK'),
               onPressed: () => Navigator.of(ctx).pop(),
             ),
           ],

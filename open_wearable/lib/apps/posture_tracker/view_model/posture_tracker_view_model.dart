@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:open_wearable/apps/posture_tracker/model/attitude.dart";
 import "package:open_wearable/apps/posture_tracker/model/attitude_tracker.dart";
 import "package:open_wearable/apps/posture_tracker/model/bad_posture_reminder.dart";

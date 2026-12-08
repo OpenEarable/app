@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mcumgr_flutter/mcumgr_flutter.dart';
 
 class LoggerScreen extends StatelessWidget {
@@ -9,9 +8,9 @@ class LoggerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
-        title: PlatformText('Log'),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Log'),
       ),
       body: _logFutureBuilder(),
     );
@@ -28,11 +27,11 @@ class LoggerScreen extends StatelessWidget {
           return _messageList(messages);
         } else if (snapshot.hasError) {
           return Center(
-            child: PlatformText(snapshot.error.toString()),
+            child: Text(snapshot.error.toString()),
           );
         }
         return const Center(
-          child: PlatformCircularProgressIndicator(),
+          child: CircularProgressIndicator(),
         );
       },
     );
@@ -42,7 +41,7 @@ class LoggerScreen extends StatelessWidget {
         itemCount: messages.length,
         itemBuilder: (context, index) {
           final message = messages[index];
-          return PlatformText(
+          return Text(
             message.message,
             style: TextStyle(color: _colorForLevel(message.level)),
           );

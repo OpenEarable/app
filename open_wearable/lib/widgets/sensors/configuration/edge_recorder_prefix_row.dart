@@ -1,6 +1,4 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 
 /// Row that shows the current file prefix of an [EdgeRecorderManager]
@@ -45,10 +43,10 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
       text: current,
       selection: TextSelection.collapsed(offset: current.length),
     );
-    final result = await showPlatformDialog<bool>(
+    final result = await showDialog<bool>(
       context: context,
-      builder: (context) => PlatformAlertDialog(
-        title: PlatformText('Set Recording Prefix'),
+      builder: (context) => AlertDialog(
+        title: Text('Set Recording Prefix'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,22 +63,20 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            PlatformTextField(
+            TextField(
               controller: _editPrefixController,
               autofocus: true,
-              material: (_, __) => MaterialTextFieldData(
-                decoration: const InputDecoration(hintText: 'Prefix'),
-              ),
+              decoration: const InputDecoration(hintText: 'Prefix'),
             ),
           ],
         ),
         actions: <Widget>[
-          PlatformDialogAction(
-            child: PlatformText('Cancel'),
+          TextButton(
+            child: Text('Cancel'),
             onPressed: () => Navigator.pop(context, false),
           ),
-          PlatformDialogAction(
-            child: PlatformText('Save'),
+          TextButton(
+            child: Text('Save'),
             onPressed: () => Navigator.pop(context, true),
           ),
         ],
@@ -124,14 +120,14 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
     }
   }
 
-  Future<void> _showError(String message) => showPlatformDialog<void>(
+  Future<void> _showError(String message) => showDialog<void>(
         context: context,
-        builder: (context) => PlatformAlertDialog(
-          title: PlatformText('Prefix not saved'),
+        builder: (context) => AlertDialog(
+          title: Text('Prefix not saved'),
           content: Text(message),
           actions: [
-            PlatformDialogAction(
-              child: PlatformText('OK'),
+            TextButton(
+              child: Text('OK'),
               onPressed: () => Navigator.pop(context),
             ),
           ],
@@ -148,8 +144,8 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
         final prefix = rawPrefix.trim();
         final hasPrefix = prefix.isNotEmpty;
 
-        return PlatformListTile(
-          title: PlatformText('On-Device Filename Prefix'),
+        return ListTile(
+          title: Text('On-Device Filename Prefix'),
           subtitle: Text(
             hasPrefix
                 ? 'Used as: "$prefix" + <device-time>'
@@ -162,14 +158,12 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
               ? Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    PlatformText(hasPrefix ? prefix : '(empty)'),
+                    Text(hasPrefix ? prefix : '(empty)'),
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => _showEditDialog(prefix),
                       child: Icon(
-                        isCupertino(context)
-                            ? CupertinoIcons.pencil
-                            : Icons.edit,
+                        Icons.edit,
                         size: 18,
                       ),
                     ),

@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -136,22 +135,19 @@ class _DeviceDetailPageState extends State<DeviceDetailPage> {
   }
 
   void _showForgetDialog() {
-    showPlatformDialog(
+    showDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Forget device'),
         content: const Text(
           "To forget this device, remove it from your phone's Bluetooth devices.",
         ),
         actions: <Widget>[
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDefaultAction: true,
-            ),
+          TextButton(
             child: Text(
               _opensBluetoothScreenDirectly
                   ? 'Open Bluetooth Settings'
@@ -306,8 +302,8 @@ class _DeviceDetailPageState extends State<DeviceDetailPage> {
         _buildBatteryCard(context),
     ];
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: const Text('Device details'),
       ),
       body: SingleChildScrollView(

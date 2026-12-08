@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 
 class RgbControlView extends StatefulWidget {
@@ -33,22 +32,27 @@ class _RgbControlViewState extends State<RgbControlView> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: PlatformText('Pick a color for the RGB LED'),
+          title: Text('Pick a color for the RGB LED'),
           content: SingleChildScrollView(
             child: ColorPicker(
-              pickerColor: _currentColor,
+              color: _currentColor,
               onColorChanged: (color) {
                 setState(() {
                   _currentColor = color;
                 });
               },
-              pickerAreaHeightPercent: 0.8,
-              enableAlpha: false,
+              pickersEnabled: const {
+                ColorPickerType.primary: false,
+                ColorPickerType.accent: false,
+                ColorPickerType.wheel: true,
+              },
+              showColorCode: true,
+              colorCodeHasColor: true,
             ),
           ),
           actions: <Widget>[
-            PlatformTextButton(
-              child: PlatformText('Done'),
+            TextButton(
+              child: Text('Done'),
               onPressed: () {
                 widget.rgbLed.writeLedColor(
                   r: (255 * _currentColor.r).round(),
@@ -91,7 +95,7 @@ class _RgbControlViewState extends State<RgbControlView> {
           ),
         ),
       ),
-      label: PlatformText(
+      label: Text(
         'Color',
         style: theme.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w700,

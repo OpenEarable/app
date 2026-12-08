@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/widgets/devices/device_detail/rgb_control.dart';
@@ -80,6 +80,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(switches(tester), [false, true]);
     expect(find.byType(RgbControlView), findsOneWidget);
+    await tester.tap(find.text('Color'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a color for the RGB LED'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await open(tester, led);
     expect(switches(tester), [true, false]);
   });

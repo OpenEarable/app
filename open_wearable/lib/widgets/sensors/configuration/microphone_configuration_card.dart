@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/audio_input_availability.dart';
 import 'package:open_wearable/models/audio_input_source.dart';
 import 'package:open_wearable/view_models/sensor_recorder_provider_facade.dart';
@@ -87,7 +86,7 @@ class _MicrophoneConfigurationCardState
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Row(
                   children: [
-                    PlatformText(
+                    Text(
                       'System Audio',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -172,7 +171,7 @@ class _MicrophoneConfigurationCardState
     BuildContext context,
     SensorRecorderProvider recorderProvider,
   ) {
-    showPlatformModalSheet<void>(
+    showModalBottomSheet<void>(
       context: context,
       builder: (modalContext) {
         return ChangeNotifierProvider.value(

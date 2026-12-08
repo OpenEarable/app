@@ -4,8 +4,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/seal_check/audio_response_measurement_session.dart';
 import 'package:open_wearable/apps/seal_check/seal_check_quality.dart'
@@ -171,8 +170,8 @@ class _SealCheckMeasurementViewState extends State<SealCheckMeasurementView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppBar(
         title: Text(widget.title),
       ),
       body: Padding(

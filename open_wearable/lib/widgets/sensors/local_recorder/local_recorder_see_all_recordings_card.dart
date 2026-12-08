@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/widgets/sensors/sensor_page_spacing.dart';
 
 class LocalRecorderSeeAllRecordingsTile extends StatelessWidget {

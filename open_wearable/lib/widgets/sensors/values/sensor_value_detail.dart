@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
@@ -24,9 +23,9 @@ class SensorValueDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
-        title: PlatformText(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
           sensor.sensorName,
           style: Theme.of(context).textTheme.titleMedium,
         ),
@@ -37,7 +36,7 @@ class SensorValueDetail extends StatelessWidget {
         minimum: const EdgeInsets.all(10),
         child: Column(
           children: [
-            PlatformText(
+            Text(
               formatWearableDisplayName(wearable.name),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
