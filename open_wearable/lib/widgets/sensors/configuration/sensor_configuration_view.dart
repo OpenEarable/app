@@ -305,7 +305,7 @@ class SensorConfigurationView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Switch(
+                  Switch.adaptive(
                     value: isFixed,
                     onChanged:
                         AppStorePreviewWearable.setPostureImuFixedModeEnabled,

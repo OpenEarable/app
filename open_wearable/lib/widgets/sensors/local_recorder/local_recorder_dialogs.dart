@@ -5,9 +5,10 @@ class LocalRecorderDialogs {
     BuildContext context,
     String dirPath,
   ) async {
-    return await showDialog<bool>(
+    return await showAdaptiveDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
+          barrierDismissible: true,
+          builder: (ctx) => AlertDialog.adaptive(
             title: Text('Directory not empty'),
             content: Text(
                 '"$dirPath" already contains files or folders.\n\n'
@@ -32,9 +33,10 @@ class LocalRecorderDialogs {
     BuildContext context,
     String message,
   ) async {
-    await showDialog(
+    await showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: Text('Error'),
         content: Text(message),
         actions: [

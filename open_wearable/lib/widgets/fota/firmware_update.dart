@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -46,7 +47,7 @@ class _FirmwareUpdateWidgetState extends State<FirmwareUpdateWidget> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: AppNavigationBar(
           title: const Text('Firmware Update'),
         ),
         body: ListView(

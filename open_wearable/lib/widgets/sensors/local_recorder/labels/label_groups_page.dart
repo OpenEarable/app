@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
 
@@ -19,7 +20,7 @@ class LabelGroupsPage extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Label Groups'),
         actions: [
           IconButton(
@@ -69,9 +70,10 @@ class LabelGroupsPage extends StatelessWidget {
                           color: colorScheme.error,
                         ),
                         onPressed: () async {
-                          final ok = await showDialog<bool>(
+                          final ok = await showAdaptiveDialog<bool>(
                                 context: context,
-                                builder: (_) => AlertDialog(
+                                barrierDismissible: true,
+                                builder: (_) => AlertDialog.adaptive(
                                   title: const Text('Delete label group?'),
                                   content: Text(
                                     'Delete "${group.name}"? This cannot be undone.',

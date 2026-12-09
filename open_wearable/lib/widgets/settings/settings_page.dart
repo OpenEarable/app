@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/models/app_upgrade_registry.dart';
@@ -29,7 +30,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Settings'),
         actions: [
           const AppBarRecordingIndicator(),
@@ -130,7 +131,7 @@ class _AboutPageState extends State<_AboutPage> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('About'),
       ),
       body: ListView(
@@ -412,7 +413,7 @@ class _OpenSourceLicensesPageState extends State<_OpenSourceLicensesPage> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Open source licenses'),
       ),
       body: FutureBuilder<List<_PackageLicenseEntry>>(
@@ -423,7 +424,7 @@ class _OpenSourceLicensesPageState extends State<_OpenSourceLicensesPage> {
               child: SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
               ),
             );
           }

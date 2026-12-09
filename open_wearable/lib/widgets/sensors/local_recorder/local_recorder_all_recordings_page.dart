@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_file_actions.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_models.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_recording_folder_card.dart';
@@ -98,9 +99,10 @@ class _LocalRecorderAllRecordingsPageState
     if (_isBusy || _selectedFolderPaths.isEmpty) return;
 
     final count = _selectedFolderPaths.length;
-    final shouldDelete = await showDialog<bool>(
+    final shouldDelete = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (_) => AlertDialog(
+          barrierDismissible: true,
+          builder: (_) => AlertDialog.adaptive(
             title: Text('Delete recordings?'),
             content: Text(
               'This will permanently delete $count recording folder${count == 1 ? '' : 's'}.',
@@ -140,9 +142,10 @@ class _LocalRecorderAllRecordingsPageState
 
   Future<void> _deleteSingleFolder(LocalRecorderRecordingFolder folder) async {
     final name = folder.name;
-    final shouldDelete = await showDialog<bool>(
+    final shouldDelete = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (_) => AlertDialog(
+          barrierDismissible: true,
+          builder: (_) => AlertDialog.adaptive(
             title: Text('Delete recording?'),
             content: Text(
               'This will permanently delete "$name" and all contained files.',
@@ -177,9 +180,10 @@ class _LocalRecorderAllRecordingsPageState
 
   Future<void> _showErrorDialog(String message) async {
     if (!mounted) return;
-    await showDialog(
+    await showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: Text('Error'),
         content: Text(message),
         actions: [
@@ -197,7 +201,7 @@ class _LocalRecorderAllRecordingsPageState
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text(
           _selectionMode && _selectedFolderPaths.isNotEmpty
               ? '${_selectedFolderPaths.length} selected'
@@ -243,8 +247,8 @@ class _LocalRecorderAllRecordingsPageState
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+          ? const Center(child: CircularProgressIndicator.adaptive())
+          : RefreshIndicator.adaptive(
               onRefresh: _loadRecordings,
               child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),

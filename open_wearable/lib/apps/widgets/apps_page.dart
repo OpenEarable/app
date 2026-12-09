@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/seal_check/audio_response_measurement_view.dart';
@@ -157,7 +158,7 @@ final List<AppInfo> _apps = [
 
           if (ppgSensor == null) {
             return Scaffold(
-              appBar: AppBar(
+              appBar: AppNavigationBar(
                 title: Text('Heart Tracker'),
               ),
               body: Center(
@@ -187,7 +188,7 @@ final List<AppInfo> _apps = [
           );
         }
         return Scaffold(
-          appBar: AppBar(
+          appBar: AppNavigationBar(
             title: Text("Heart Tracker"),
           ),
           body: Center(
@@ -269,7 +270,7 @@ class AppsPage extends StatelessWidget {
     final orderedApps = [...enabledApps, ...disabledApps];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text("Apps"),
         actions: [
           const AppBarRecordingIndicator(),

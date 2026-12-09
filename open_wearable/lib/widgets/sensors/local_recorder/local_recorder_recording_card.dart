@@ -346,7 +346,7 @@ class _StopSensorsOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Row(
           children: [
-            Checkbox(
+            Checkbox.adaptive(
               value: value,
               onChanged: onChanged == null
                   ? null

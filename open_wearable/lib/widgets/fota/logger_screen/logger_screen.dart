@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:mcumgr_flutter/mcumgr_flutter.dart';
 
 class LoggerScreen extends StatelessWidget {
@@ -9,7 +10,7 @@ class LoggerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text('Log'),
       ),
       body: _logFutureBuilder(),
@@ -31,7 +32,7 @@ class LoggerScreen extends StatelessWidget {
           );
         }
         return const Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator.adaptive(),
         );
       },
     );

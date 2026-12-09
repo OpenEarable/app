@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -37,7 +38,7 @@ class LogFilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Log files'),
         actions: <Widget>[
           IconButton(
@@ -51,9 +52,10 @@ class LogFilesScreen extends StatelessWidget {
 
               if (!context.mounted) return;
 
-              final confirmed = await showDialog<bool>(
+              final confirmed = await showAdaptiveDialog<bool>(
                 context: context,
-                builder: (ctx) => AlertDialog(
+                barrierDismissible: true,
+                builder: (ctx) => AlertDialog.adaptive(
                   title: const Text('Clear all logs?'),
                   content: const Text(
                     'This will permanently delete all log files.',
@@ -87,7 +89,7 @@ class LogFilesScreen extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
-                    child: CircularProgressIndicator(),
+                    child: CircularProgressIndicator.adaptive(),
                   );
                 }
 
