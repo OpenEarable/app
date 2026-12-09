@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/beta_firmware_title_resolver.dart';
@@ -102,7 +103,7 @@ class _FirmwareListState extends State<FirmwareList> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Select Firmware'),
         actions: [
           IconButton(
@@ -117,9 +118,10 @@ class _FirmwareListState extends State<FirmwareList> {
   }
 
   void _onCustomFirmwareSelect() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Custom Firmware'),
         content: const Text(
           'By selecting a custom firmware file, you acknowledge that you are doing so at your own risk. The developers are not responsible for any damage caused.',
@@ -201,9 +203,9 @@ class _FirmwareListState extends State<FirmwareList> {
                 SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
+                  child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
-                    color: colorScheme.primary,
+                    valueColor: AlwaysStoppedAnimation(colorScheme.primary),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -606,9 +608,10 @@ class _FirmwareListState extends State<FirmwareList> {
   }
 
   Future<void> _showInstalledDialog(RemoteFirmware firmware) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Firmware Already Installed'),
         content: const Text(
           'This firmware version appears to already be installed. Do you want to install it again?',
@@ -633,9 +636,10 @@ class _FirmwareListState extends State<FirmwareList> {
   }
 
   Future<void> _showBetaWarningDialog(RemoteFirmware firmware) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Install Beta Firmware?'),
         content: const Text(
           'You are about to install beta firmware from a pull request. '
@@ -662,9 +666,10 @@ class _FirmwareListState extends State<FirmwareList> {
   }
 
   Future<void> _showOldVersionWarningDialog(RemoteFirmware firmware) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Install Older Version?'),
         content: const Text(
           'You are selecting an old firmware version. We recommend installing the newest version.',

@@ -11,6 +11,7 @@ import 'package:open_wearable/view_models/sensor_data_provider.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/sensors/values/live_data_graph_settings.dart';
 import 'package:provider/provider.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
 
 part 'sensor_chart/axis_channel_chip.dart';
 part 'sensor_chart/axis_configuration_sheet.dart';

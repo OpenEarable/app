@@ -37,9 +37,10 @@ void _showUnsupportedFotaDialog() {
     }
 
     try {
-      await showDialog<void>(
+      await showAdaptiveDialog<void>(
         context: ctx,
-        builder: (_) => AlertDialog(
+        barrierDismissible: true,
+        builder: (_) => AlertDialog.adaptive(
           title: Text('Firmware Update'),
           content: Text(
             'Firmware update is not supported on this platform. '

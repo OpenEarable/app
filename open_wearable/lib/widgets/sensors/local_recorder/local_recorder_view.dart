@@ -52,9 +52,10 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
   /// Helper to show cross-platform error dialogs instead of SnackBars
   Future<void> _showErrorDialog(String message) async {
     if (!mounted) return;
-    await showDialog(
+    await showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: Text('Error'),
         content: Text(message),
         actions: [
@@ -88,9 +89,10 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
   ) async {
     if (!mounted) return false;
     final name = entity.name;
-    final shouldDelete = await showDialog<bool>(
+    final shouldDelete = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (_) => AlertDialog(
+          barrierDismissible: true,
+          builder: (_) => AlertDialog.adaptive(
             title: Text('Delete recording?'),
             content: Text(
               'This will permanently delete "$name" and all contained files.',
@@ -309,7 +311,7 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
 
         return SafeArea(
           top: false,
-          child: RefreshIndicator(
+          child: RefreshIndicator.adaptive(
             onRefresh: _listRecordings,
             child: ListView(
               padding: SensorPageSpacing.pagePaddingWithBottomInset(context),
@@ -446,9 +448,10 @@ Future<bool> _askOverwriteConfirmation(
   BuildContext context,
   String dirPath,
 ) async {
-  return await showDialog<bool>(
+  return await showAdaptiveDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
+        barrierDismissible: true,
+        builder: (ctx) => AlertDialog.adaptive(
           title: Text('Directory not empty'),
           content: Text(
               '"$dirPath" already contains files or folders.\n\n'

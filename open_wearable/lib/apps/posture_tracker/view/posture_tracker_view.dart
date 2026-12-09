@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/posture_tracker/model/earable_attitude_tracker.dart';
 import 'package:open_wearable/apps/posture_tracker/model/bad_posture_reminder.dart';
@@ -71,7 +72,7 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
       ),
       builder: (context, child) => Consumer<PostureTrackerViewModel>(
         builder: (context, postureTrackerViewModel, child) => Scaffold(
-          appBar: AppBar(
+          appBar: AppNavigationBar(
             title: const Text('Posture Tracker'),
             actions: [
               IconButton(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -135,9 +136,10 @@ class _DeviceDetailPageState extends State<DeviceDetailPage> {
   }
 
   void _showForgetDialog() {
-    showDialog(
+    showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Forget device'),
         content: const Text(
           "To forget this device, remove it from your phone's Bluetooth devices.",
@@ -303,7 +305,7 @@ class _DeviceDetailPageState extends State<DeviceDetailPage> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Device details'),
       ),
       body: SingleChildScrollView(

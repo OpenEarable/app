@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -60,7 +61,7 @@ class _DevicesPageState extends State<DevicesPage> {
     WearablesProvider wearablesProvider,
   ) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text("Devices"),
         actions: [
           const AppBarRecordingIndicator(),
@@ -82,7 +83,7 @@ class _DevicesPageState extends State<DevicesPage> {
     WearablesProvider wearablesProvider,
   ) {
     if (wearablesProvider.wearables.isEmpty) {
-      return RefreshIndicator(
+      return RefreshIndicator.adaptive(
         onRefresh: () => _refreshSystemDevices(context),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -121,7 +122,7 @@ class _DevicesPageState extends State<DevicesPage> {
                   .toList(),
         );
 
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () => _refreshSystemDevices(context),
           child: Padding(
             padding: const EdgeInsets.all(10),

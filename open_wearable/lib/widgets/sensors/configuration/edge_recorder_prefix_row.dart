@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 
 /// Row that shows the current file prefix of an [EdgeRecorderManager]
@@ -43,9 +44,10 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
       text: current,
       selection: TextSelection.collapsed(offset: current.length),
     );
-    final result = await showDialog<bool>(
+    final result = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      barrierDismissible: true,
+      builder: (context) => AlertDialog.adaptive(
         title: Text('Set Recording Prefix'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -63,7 +65,7 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            TextField(
+            AppTextField(
               controller: _editPrefixController,
               autofocus: true,
               decoration: const InputDecoration(hintText: 'Prefix'),
@@ -120,9 +122,10 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
     }
   }
 
-  Future<void> _showError(String message) => showDialog<void>(
+  Future<void> _showError(String message) => showAdaptiveDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        barrierDismissible: true,
+        builder: (context) => AlertDialog.adaptive(
           title: Text('Prefix not saved'),
           content: Text(message),
           actions: [
@@ -172,7 +175,7 @@ class _RecorderPrefixRowState extends State<EdgeRecorderPrefixRow> {
               : const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 ),
           onTap: isDone ? () => _showEditDialog(prefix) : null,
         );

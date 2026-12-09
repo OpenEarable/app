@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/models/app_upgrade_highlight.dart';
 import 'package:open_wearable/models/app_upgrade_registry.dart';
@@ -14,7 +15,7 @@ class AppUpgradeHistoryPage extends StatelessWidget {
     final List<AppUpgradeHighlight> highlights = AppUpgradeRegistry.all;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Release history'),
       ),
       body: ListView(

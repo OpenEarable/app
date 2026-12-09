@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -87,9 +88,10 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
 
   void _handleProceed() {
     if (_currentBatteryLevel == null) {
-      showDialog(
+      showAdaptiveDialog(
         context: context,
-        builder: (_) => AlertDialog(
+        barrierDismissible: true,
+        builder: (_) => AlertDialog.adaptive(
           title: const Text('Battery level unknown'),
           content: Text(
             'Unable to read the current battery level.\n\n'
@@ -120,9 +122,10 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
   }
 
   void _showLowBatteryWarning() {
-    showDialog(
+    showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Battery level too low'),
         content: Text(
           'Your OpenEarable battery level is $_currentBatteryLevel%, which is '
@@ -148,9 +151,10 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
   }
 
   void _showFinalBrickingWarning() {
-    showDialog(
+    showAdaptiveDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Critical warning'),
         content: Text(
           'FINAL WARNING: Proceeding with $_currentBatteryLevel% battery can '
@@ -180,7 +184,7 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Update Instructions'),
       ),
       body: ListView(
@@ -271,9 +275,9 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
                   ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
+                      child: CircularProgressIndicator.adaptive(
                         strokeWidth: 2,
-                        color: colorScheme.onPrimary,
+                        valueColor: AlwaysStoppedAnimation(colorScheme.onPrimary),
                       ),
                     )
                   : const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -302,9 +306,9 @@ class _FotaWarningPageState extends State<FotaWarningPage> {
             SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(
+              child: CircularProgressIndicator.adaptive(
                 strokeWidth: 2,
-                color: colorScheme.primary,
+                valueColor: AlwaysStoppedAnimation(colorScheme.primary),
               ),
             ),
             const SizedBox(width: 10),

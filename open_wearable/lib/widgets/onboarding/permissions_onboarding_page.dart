@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/permissions_helper.dart';
@@ -29,7 +30,7 @@ class PermissionsWelcomePage extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         automaticallyImplyLeading: false,
         title: const Text('Welcome'),
       ),
@@ -364,7 +365,7 @@ class _BluetoothPermissionsPageState extends State<BluetoothPermissionsPage>
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         automaticallyImplyLeading: false,
         title: const Text('Bluetooth Permission'),
       ),
@@ -506,7 +507,7 @@ class _MicrophonePermissionsPageState extends State<MicrophonePermissionsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         automaticallyImplyLeading: false,
         title: const Text('Microphone Permission'),
       ),

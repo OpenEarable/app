@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/models/permissions_helper.dart';
@@ -148,7 +150,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
         : allAvailableDevices;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Connect Devices'),
         actions: [
           const AppBarRecordingIndicator(),
@@ -157,7 +159,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                   )
                 : const Icon(Icons.bluetooth_searching),
             onPressed: _scanSnapshot.isScanning
@@ -166,7 +168,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         onRefresh: () async {
           if (!_scanSnapshot.isScanning) {
             await _startScanningIfAllowed(clearPrevious: true);
@@ -300,7 +302,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                     const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     )
                   else
                     const Icon(Icons.bluetooth_searching),
@@ -476,11 +478,12 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
 
   Future<void> _editDeviceNameFilterText() async {
     var editedText = _deviceNameFilterText;
-    final nextText = await showDialog<String>(
+    final nextText = await showAdaptiveDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Device name filter'),
-        content: TextFormField(
+        content: AppTextFormField(
           initialValue: editedText,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'Name contains'),
@@ -525,7 +528,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                 child: SizedBox(
                   height: 24,
                   width: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 ),
               )
             : TextButton(
@@ -652,9 +655,10 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
         'Failed to connect to device: ${device.name}, error: $message\n$stackTrace',
       );
       if (context.mounted) {
-        showDialog(
+        showAdaptiveDialog(
           context: context,
-          builder: (dialogContext) => AlertDialog(
+          barrierDismissible: true,
+          builder: (dialogContext) => AlertDialog.adaptive(
             title: const Text('Connection Error'),
             content: Text(message),
             actions: [
