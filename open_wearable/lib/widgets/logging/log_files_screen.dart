@@ -122,90 +122,48 @@ class LogFilesScreen extends StatelessWidget {
                     final subtitle =
                         '${modified.toLocal().toIso8601String()} • $size';
 
+                    final fileName = file.path.split(Platform.pathSeparator).last;
                     return ListTile(
-                      title: Text(file.path.split(Platform.pathSeparator).last),
+                      title: Text(fileName),
                       subtitle: Text(subtitle),
-                      leading: Icon(Icons.insert_drive_file),
-                      trailing: IconButton(
+                      leading: const Icon(Icons.insert_drive_file),
+                      trailing: PopupMenuButton<_LogFileAction>(
                         padding: EdgeInsets.zero,
-                        icon: Icon(Icons.more_vert),
-                        onPressed: () => _showFileActionsSheet(
-                          context,
-                          file,
-                          manager,
-                          subtitle,
-                        ),
+                        icon: const Icon(Icons.more_vert),
+                        tooltip: 'Actions for $fileName',
+                        position: PopupMenuPosition.under,
+                        onSelected: (action) async {
+                          switch (action) {
+                            case _LogFileAction.share:
+                              await _shareFile(file);
+                            case _LogFileAction.delete:
+                              await manager.deleteLogFile(file);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: _LogFileAction.share,
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(Icons.ios_share),
+                              title: Text('Share'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: _LogFileAction.delete,
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(Icons.delete),
+                              title: Text('Delete'),
+                            ),
+                          ),
+                        ],
                       ),
                       onTap: () => context.push(
                         '/view',
                         extra: LogFileDetailScreen(file: file),
                       ),
                     );
-                    // PlatformWidget(
-                    //   material: (_, __) => ListTile(
-                    //     leading: const Icon(Icons.insert_drive_file),
-                    //     title: Text(file.path.split('/').last),
-                    //     subtitle: Text(subtitle),
-                    //     onTap: () => _shareFile(file),
-                    //     trailing: IconButton(
-                    //       icon: const Icon(Icons.more_vert),
-                    //       onPressed: () => _showFileActionsSheet(
-                    //         context,
-                    //         file,
-                    //         manager,
-                    //         subtitle,
-                    //       ),
-                    //     ),
-                    //   ),
-                    //   cupertino: (_, __) => GestureDetector(
-                    //     onTap: () => _shareFile(file),
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(
-                    //         horizontal: 16,
-                    //         vertical: 12,
-                    //       ),
-                    //       child: Row(
-                    //         children: [
-                    //           const Icon(CupertinoIcons.doc_plaintext),
-                    //           const SizedBox(width: 12),
-                    //           Expanded(
-                    //             child: Column(
-                    //               crossAxisAlignment: CrossAxisAlignment.start,
-                    //               children: [
-                    //                 Text(
-                    //                   file.path.split('/').last,
-                    //                   style: const TextStyle(
-                    //                     fontSize: 16,
-                    //                     fontWeight: FontWeight.w500,
-                    //                   ),
-                    //                   overflow: TextOverflow.ellipsis,
-                    //                 ),
-                    //                 const SizedBox(height: 4),
-                    //                 Text(
-                    //                   subtitle,
-                    //                   style: const TextStyle(
-                    //                     fontSize: 12,
-                    //                     color: CupertinoColors.systemGrey,
-                    //                   ),
-                    //                 ),
-                    //               ],
-                    //             ),
-                    //           ),
-                    //           PlatformIconButton(
-                    //             padding: EdgeInsets.zero,
-                    //             icon: Icon(context.platformIcons.ellipsis),
-                    //             onPressed: () => _showFileActionsSheet(
-                    //               context,
-                    //               file,
-                    //               manager,
-                    //               subtitle,
-                    //             ),
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // );
                   },
                 );
               },
@@ -215,38 +173,7 @@ class LogFilesScreen extends StatelessWidget {
       ),
     );
   }
-
-  void _showFileActionsSheet(
-    BuildContext context,
-    File file,
-    LogFileManager manager,
-    String subtitle,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.ios_share),
-              title: const Text('Share'),
-              subtitle: Text(subtitle),
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                await _shareFile(file);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete),
-              title: const Text('Delete'),
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                await manager.deleteLogFile(file);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
+
+/// Commands available for a single log file.
+enum _LogFileAction { share, delete }

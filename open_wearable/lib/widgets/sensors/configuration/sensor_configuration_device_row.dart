@@ -593,10 +593,30 @@ class _SensorConfigurationDeviceRowState
                     children: [
                       if (state != ProfileApplicationState.none)
                         ProfileApplicationBadge(state: state),
-                      IconButton(
+                      PopupMenuButton<_ProfileActionItem>(
                         icon: const Icon(Icons.more_horiz),
-                        onPressed: () =>
-                            _showProfileActions(key: key, title: title),
+                        tooltip: 'Actions for $title',
+                        position: PopupMenuPosition.under,
+                        onSelected: (action) async {
+                          if (mounted) await action.onPressed();
+                        },
+                        itemBuilder: (context) => [
+                          for (final action in _buildProfileActions(
+                            key: key,
+                            title: title,
+                            isBuiltIn: isBuiltIn,
+                          ))
+                            PopupMenuItem(
+                              value: action,
+                              child: Row(
+                                children: [
+                                  Icon(action.icon),
+                                  const SizedBox(width: 12),
+                                  Flexible(child: Text(action.label)),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -781,33 +801,6 @@ class _SensorConfigurationDeviceRowState
     _updateContent();
   }
 
-  void _showProfileActions({required String key, required String title}) {
-    final isBuiltIn = _isBuiltInProfileKey(key);
-    final actions = _buildProfileActions(
-      key: key,
-      title: title,
-      isBuiltIn: isBuiltIn,
-    );
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Wrap(
-          children: [
-            for (final action in actions)
-              ListTile(
-                leading: Icon(action.icon),
-                title: Text(action.label),
-                onTap: () => _runProfileActionFromSheet(
-                  sheetContext: sheetContext,
-                  action: action,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   List<_ProfileActionItem> _buildProfileActions({
     required String key,
     required String title,
@@ -837,14 +830,6 @@ class _SensorConfigurationDeviceRowState
           onPressed: () => _deleteProfile(key: key, title: title),
         ),
     ];
-  }
-
-  Future<void> _runProfileActionFromSheet({
-    required BuildContext sheetContext,
-    required _ProfileActionItem action,
-  }) async {
-    Navigator.of(sheetContext).pop();
-    await action.onPressed();
   }
 
   Future<void> _viewProfileDetails({
