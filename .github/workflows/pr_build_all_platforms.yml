@@ -131,7 +131,32 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Build Android artifact
+        if: ${{ matrix.android == true }}
+        working-directory: ${{ env.APP_DIR }}
+        shell: bash
+        run: |
+          log_file="$(mktemp)"
+          trap 'rm -f "$log_file"' EXIT
+
+          for attempt in 1 2 3; do
+            if flutter build apk --release 2>&1 | tee "$log_file"; then
+              exit 0
+            fi
+
+            if ! grep -Eqi '429|Too Many Requests' "$log_file"; then
+              exit 1
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              sleep "$((attempt * 30))"
+            fi
+          done
+
+          exit 1
+
       - name: Build ${{ matrix.name }} artifact
+        if: ${{ matrix.android != true }}
         working-directory: ${{ env.APP_DIR }}
         run: ${{ matrix.build_command }}
 
