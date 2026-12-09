@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
 
@@ -186,9 +188,10 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
         ? 'This label group cannot be saved because no group name was given. Leave anyway?'
         : 'No labels have been added to this label group, so no group will be created. Leave anyway?';
 
-    return await showDialog<bool>(
+    return await showAdaptiveDialog<bool>(
           context: context,
-          builder: (_) => AlertDialog(
+          barrierDismissible: true,
+          builder: (_) => AlertDialog.adaptive(
             title: Text(title),
             content: Text(message),
             actions: [
@@ -213,8 +216,9 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
         .where((entry) => entry.key != index)
         .map((entry) => entry.value.color.toARGB32())
         .toSet();
-    final result = await showDialog<_LabelDialogResult>(
+    final result = await showAdaptiveDialog<_LabelDialogResult>(
       context: context,
+      barrierDismissible: true,
       builder: (_) => _LabelDialog(
         existing: existing,
         unavailableColorValues: unavailableColorValues,
@@ -239,9 +243,10 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
     required int index,
   }) async {
     final colorScheme = Theme.of(context).colorScheme;
-    final shouldDelete = await showDialog<bool>(
+    final shouldDelete = await showAdaptiveDialog<bool>(
           context: context,
-          builder: (_) => AlertDialog(
+          barrierDismissible: true,
+          builder: (_) => AlertDialog.adaptive(
             title: const Text('Delete label?'),
             content: Text(
               'Delete "${label.name}" from this label group?',
@@ -279,7 +284,7 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
       canPop: !_requiresLeaveConfirmation,
       onPopInvokedWithResult: (didPop, _) => _handlePopInvoked(didPop),
       child: Scaffold(
-        appBar: AppBar(
+        appBar: AppNavigationBar(
           title: Text(title),
           actions: [
             if (_isCreateMode)
@@ -293,7 +298,7 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextField(
+            AppTextField(
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'Group name',
@@ -417,12 +422,12 @@ class _LabelDialogState extends State<_LabelDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AlertDialog.adaptive(
       title: Text(widget.existing == null ? 'Add label' : 'Edit label'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
+          AppTextField(
             controller: _nameController,
             decoration: const InputDecoration(
               labelText: 'Label name',

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/heart_tracker/model/ppg_filter.dart';
 import 'package:open_wearable/apps/heart_tracker/widgets/rowling_chart.dart';
@@ -406,7 +407,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
     final heartRateStream = _heartRateStream;
     final signalQualityStream = _signalQualityStream;
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text('Heart Tracker'),
       ),
       body: _wearable == null
@@ -414,7 +415,7 @@ class _HeartTrackerPageState extends State<HeartTrackerPage> {
           : displayPpgSignalStream == null ||
                   heartRateStream == null ||
                   signalQualityStream == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(child: CircularProgressIndicator.adaptive())
               : _buildContent(
                   context,
                   displayPpgSignalStream,

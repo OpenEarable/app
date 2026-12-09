@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,7 +172,7 @@ class _SealCheckMeasurementViewState extends State<SealCheckMeasurementView> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text(widget.title),
       ),
       body: Padding(

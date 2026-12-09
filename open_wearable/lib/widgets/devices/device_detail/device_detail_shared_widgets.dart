@@ -214,9 +214,9 @@ class AsyncValueText extends StatelessWidget {
           return SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(
+            child: CircularProgressIndicator.adaptive(
               strokeWidth: 2,
-              color: colorScheme.primary,
+              valueColor: AlwaysStoppedAnimation(colorScheme.primary),
             ),
           );
         }
@@ -246,9 +246,9 @@ class InlineLoading extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(
+        child: CircularProgressIndicator.adaptive(
           strokeWidth: 2,
-          color: colorScheme.primary,
+          valueColor: AlwaysStoppedAnimation(colorScheme.primary),
         ),
       ),
     );

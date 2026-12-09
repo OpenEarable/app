@@ -167,17 +167,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     _unsupportedFirmwareSub =
         _wearablesProvider.unsupportedFirmwareStream.listen((evt) {
-      // No async/await here. No widget context usage either.
-      final nav = rootNavigatorKey.currentState;
-      if (nav == null || !mounted) return;
+      final navigatorContext = rootNavigatorKey.currentContext;
+      if (navigatorContext == null || !navigatorContext.mounted || !mounted) {
+        return;
+      }
 
-      // Push a dialog route via NavigatorState (no BuildContext from this widget)
-      nav.push(
-        DialogRoute<void>(
-          context: rootNavigatorKey
-              .currentContext!, // from navigator, not this widget
+      unawaited(
+        showAdaptiveDialog<void>(
+          context: navigatorContext,
           barrierDismissible: true,
-          builder: (_) => AlertDialog(
+          builder: (_) => AlertDialog.adaptive(
             title: const Text('Firmware unsupported'),
             content: getUnsupportedAlertText(evt),
             actions: <Widget>[
@@ -198,14 +197,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
       // Handle firmware update available events with a dialog
       if (event is NewFirmwareAvailableEvent) {
-        final nav = rootNavigatorKey.currentState;
-        if (nav == null || !mounted) return;
+        final navigatorContext = rootNavigatorKey.currentContext;
+        if (navigatorContext == null || !navigatorContext.mounted) return;
 
-        nav.push(
-          DialogRoute<void>(
-            context: rootNavigatorKey.currentContext!,
+        unawaited(
+          showAdaptiveDialog<void>(
+            context: navigatorContext,
             barrierDismissible: true,
-            builder: (dialogContext) => AlertDialog(
+            builder: (dialogContext) => AlertDialog.adaptive(
               title: const Text('Firmware Update Available'),
               content: Text(
                 'A newer firmware version (${event.latestVersion}) is available. You are using version ${event.currentVersion}.',

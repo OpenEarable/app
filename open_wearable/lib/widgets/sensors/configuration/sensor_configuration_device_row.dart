@@ -52,7 +52,7 @@ class _SensorConfigurationDeviceRowState
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
     _profileScopeMatchFuture = _resolveProfileScopeMatch();
-    _content = const [Center(child: CircularProgressIndicator())];
+    _content = const [Center(child: CircularProgressIndicator.adaptive())];
     _updateContent();
   }
 
@@ -315,9 +315,10 @@ class _SensorConfigurationDeviceRowState
       return false;
     }
 
-    await showDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Profile mismatch'),
         content: Text(
           'Profile "$profileTitle" no longer matches this device name/firmware and cannot be used.',
@@ -405,7 +406,7 @@ class _SensorConfigurationDeviceRowState
   Future<void> _buildProfilesTabContent() async {
     if (!mounted) return;
     setState(() {
-      _content = const [Center(child: CircularProgressIndicator())];
+      _content = const [Center(child: CircularProgressIndicator.adaptive())];
     });
 
     final scopeFuture = _profileScopeMatchFuture;
@@ -663,9 +664,10 @@ class _SensorConfigurationDeviceRowState
     final hasPairedValues =
         pairedResult == null || pairedResult.hasRestoredValues;
     if (!hasPrimaryValues || !hasPairedValues) {
-      await showDialog<void>(
+      await showAdaptiveDialog<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        barrierDismissible: true,
+        builder: (dialogContext) => AlertDialog.adaptive(
           title: const Text('Profile error'),
           content: Text(
             pairedResult == null
@@ -1098,9 +1100,10 @@ class _SensorConfigurationDeviceRowState
   }
 
   Future<bool> _confirmDelete(String title) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Delete profile?'),
         content: Text('Delete "$title" permanently?'),
         actions: [
@@ -1119,9 +1122,10 @@ class _SensorConfigurationDeviceRowState
   }
 
   Future<bool> _confirmOverwrite(String title) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Overwrite profile?'),
         content: Text(
           'Replace profile "$title" with current settings from this device?',

@@ -302,9 +302,10 @@ class _UpdateStepViewState extends State<UpdateStepView> {
     final supportsSlotInfo =
         wearable?.hasCapability<FotaSlotInfoCapability>() ?? false;
 
-    final action = await showDialog<_LoopWarningAction>(
+    final action = await showAdaptiveDialog<_LoopWarningAction>(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Firmware update may be stuck'),
         content: Text(
           '$details\n\n'
@@ -376,9 +377,10 @@ class _UpdateStepViewState extends State<UpdateStepView> {
   /// Requests explicit confirmation before aborting an active update.
   Future<void> _confirmAbortUpdate(BuildContext context) async {
     final updateBloc = this.context.read<UpdateBloc>();
-    final shouldAbort = await showDialog<bool>(
+    final shouldAbort = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Abort firmware update?'),
         content: const Text(
           'Aborting a firmware update can leave the device in an incomplete state until the update is started again.\n\nDo you want to abort the update now?',
@@ -466,9 +468,9 @@ class _UpdateStepViewState extends State<UpdateStepView> {
           SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(
+            child: CircularProgressIndicator.adaptive(
               strokeWidth: 2,
-              color: neutralForeground,
+              valueColor: AlwaysStoppedAnimation(neutralForeground),
             ),
           ),
           const SizedBox(width: 8),
@@ -631,9 +633,9 @@ class _UpdateStepViewState extends State<UpdateStepView> {
               SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(
+                child: CircularProgressIndicator.adaptive(
                   strokeWidth: 2,
-                  color: neutralForeground,
+                  valueColor: AlwaysStoppedAnimation(neutralForeground),
                 ),
               ),
               const SizedBox(width: 8),

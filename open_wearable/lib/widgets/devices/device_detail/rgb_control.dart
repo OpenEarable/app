@@ -28,26 +28,31 @@ class _RgbControlViewState extends State<RgbControlView> {
   }
 
   void _showColorPickerDialog() {
-    showDialog(
+    showAdaptiveDialog(
       context: context,
+      barrierDismissible: true,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return AlertDialog.adaptive(
           title: Text('Pick a color for the RGB LED'),
           content: SingleChildScrollView(
-            child: ColorPicker(
-              color: _currentColor,
-              onColorChanged: (color) {
-                setState(() {
-                  _currentColor = color;
-                });
-              },
-              pickersEnabled: const {
-                ColorPickerType.primary: false,
-                ColorPickerType.accent: false,
-                ColorPickerType.wheel: true,
-              },
-              showColorCode: true,
-              colorCodeHasColor: true,
+            // The picker contains Material input and ink widgets.
+            child: Material(
+              type: MaterialType.transparency,
+              child: ColorPicker(
+                color: _currentColor,
+                onColorChanged: (color) {
+                  setState(() {
+                    _currentColor = color;
+                  });
+                },
+                pickersEnabled: const {
+                  ColorPickerType.primary: false,
+                  ColorPickerType.accent: false,
+                  ColorPickerType.wheel: true,
+                },
+                showColorCode: true,
+                colorCodeHasColor: true,
+              ),
             ),
           ),
           actions: <Widget>[

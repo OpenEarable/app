@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
 import 'package:provider/provider.dart';
 
@@ -56,7 +57,7 @@ class _SaveConfigRowState extends State<SaveConfigRow> {
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: AppTextField(
                   controller: _nameController,
                   onChanged: (value) {
                     setState(() {
@@ -72,7 +73,7 @@ class _SaveConfigRowState extends State<SaveConfigRow> {
                   ? const SizedBox(
                       height: 24,
                       width: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     )
                   : ElevatedButton(
                       onPressed: _saveConfiguration,
@@ -205,9 +206,10 @@ class _SaveConfigRowState extends State<SaveConfigRow> {
   }
 
   Future<bool> _confirmOverwrite(String profileName) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Overwrite profile?'),
         content: Text(
           'A profile named "$profileName" already exists for this device name.',
@@ -232,9 +234,10 @@ class _SaveConfigRowState extends State<SaveConfigRow> {
     required String existingProfileName,
     required String requestedProfileName,
   }) async {
-    final action = await showDialog<_DuplicateSettingsAction>(
+    final action = await showAdaptiveDialog<_DuplicateSettingsAction>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Profile already exists'),
         content: Text(
           'A profile named "$existingProfileName" already uses these settings. Rename that existing profile to "$requestedProfileName", or cancel.',
@@ -455,9 +458,10 @@ class _SaveConfigRowState extends State<SaveConfigRow> {
     required String title,
     required String message,
   }) async {
-    await showDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(title),
         content: Text(message),
         actions: [

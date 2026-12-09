@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/widgets/app_compatibility.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
@@ -38,7 +39,7 @@ class _SelectEarableViewState extends State<SelectEarableView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: Text('Select Wearable'),
       ),
       body: Consumer<WearablesProvider>(
@@ -88,7 +89,7 @@ class _SelectEarableViewState extends State<SelectEarableView> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(),
+                            child: CircularProgressIndicator.adaptive(),
                           )
                         : Text('Start App'),
                   ),
@@ -332,14 +333,14 @@ class _AppStartupLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppNavigationBar(
         title: const Text('Starting App'),
       ),
       body: const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
+            CircularProgressIndicator.adaptive(),
             SizedBox(height: 12),
             Text('Preparing app...'),
           ],

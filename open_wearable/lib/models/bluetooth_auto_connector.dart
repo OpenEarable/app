@@ -485,7 +485,7 @@ class BluetoothAutoConnector {
       DialogRoute<void>(
         context: navCtx,
         barrierDismissible: true,
-        builder: (_) => AlertDialog(
+        builder: (_) => AlertDialog.adaptive(
           title: Text("Permissions Required"),
           content: Text(
             "This app requires Bluetooth and Location permissions to function properly.\n"

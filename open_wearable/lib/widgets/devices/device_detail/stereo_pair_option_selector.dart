@@ -422,9 +422,9 @@ class _StereoPairOptionSelectorState<T, M>
                 SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(
+                  child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
-                    color: theme.colorScheme.primary,
+                    valueColor: AlwaysStoppedAnimation(theme.colorScheme.primary),
                   ),
                 ),
             ],
