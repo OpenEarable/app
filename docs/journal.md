@@ -2,6 +2,36 @@
 
 Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
+## 2026-12-03: Gehen–Laufen–Gehen mit zwei Personen
+
+**Was:** Zwei Personen sind nach „Start run“ 15 s gegangen, 15 s gelaufen und danach weitergegangen (Aufnahmen vom 29.11.). Beide Läufe im Replay gerechnet und im Stil des 10,6-km-Laufs gezeichnet. Details in [laufen.md](algorithmen/laufen.md#auswertung-03122026-gehenlaufengehen-mit-zwei-personen).
+
+**Warum:** Erster Test mit weiteren Personen nach den Korrekturen von Beginn und Ende des Laufens.
+
+**Ergebnis:** 2 Personen, 100 Hz, keine Referenz, Vergleich aus den Flugphasen. Laufen bei beiden genau auf den Flugphasen erkannt (11,9 und 13,0 s), sonst 0 s Laufen. Gehen vorher wird ganz abgeschnitten, am Ende bleiben 2,9 bzw. 1,7 s Gehen (5-s-Abschnitte). Im Laufen fehlen keine Schritte, nach dem Wechsel auf Gehen 6 bzw. 4. Abbildungen lokal.
+
+**Offen:** Schritte direkt nach dem Wechsel auf Gehen, Referenzmessung, mehr Personen.
+
+## 2026-11-25: Ende des Laufens korrigiert
+
+**Was:** Bei jedem Wechsel auf Gehen werden die Gehschritte und die Zeit seit der letzten Flugphase von Laufen auf Gehen umgebucht. Danach gilt Gehen bis zur nächsten Flugphase. `run_walking_patches.py` bildet das nach und prüft es weiter Sample für Sample gegen die App. Details in [laufen.md](algorithmen/laufen.md#änderung-25112026-ende-des-laufens).
+
+**Warum:** Gehpausen von 5–6 s waren zu 71 % Laufen, weil der Wechsel erst nach etwa 4 s erkannt wird. Verworfen: kürzeres Fenster.
+
+**Ergebnis:** Replay (eine Person, 100 Hz): die fünf vollen Gehpausen vollständig Gehen (vorher 8,2 von 28,3 s), dafür im durchgehend gelaufenen 10,6-km-Lauf 6 → 12 s als Gehen (Garmin: 0 s). `flutter analyze` ohne Befund, alle 269 Tests bestehen. Abbildungen lokal.
+
+**Offen:** Live-Test, „Walking breaks“ der Zusammenfassung (2 von 5 gefunden).
+
+## 2026-11-25: Drei kurze Läufe ausgewertet, Gehpausen von 5 s gehen verloren
+
+**Was:** Drei Läufe vom 24.11. (Gehen–Laufen–Gehen–Anderes, langsames Laufen, 5-s-Wechsel) mit allen Algorithmen im Replay gerechnet und im Stil des 10,6-km-Laufs gezeichnet. `run_walking_patches.py` zeichnet jetzt auch Läufe ohne Garmin-Datei (`-`, `--run`, `--title`). Details in [laufen.md](algorithmen/laufen.md#auswertung-25112026-kurze-wechsel-zwischen-laufen-und-gehen).
+
+**Warum:** Das Verhalten bei kurzen Wechseln war bisher nur simuliert. Das Skript erweitert statt kopiert, damit es eine Fassung der Prüfung gegen die App gibt.
+
+**Ergebnis:** Eine Person, 100 Hz, keine Referenz, Vergleich aus den Flugphasen. Laufen wird fast vollständig gefunden (14,6 von 14,6 s, 57,3 von 57,3 s, 48,5 von 49,2 s). Von fünf Gehpausen mit 5–6 s sind nur 8,2 von 28,3 s als Gehen erkannt. Die meisten fehlenden Schritte liegen nach dem Wechsel auf Gehen. Push-up- und Sprungdetektor ohne falsche Treffer, Kniebeugen-Detektor mit einem beim Loslaufen.
+
+**Offen:** Schnelleres Ende des Laufens, ohne den 10,6-km-Lauf zu verschlechtern. Schritte mit echter Referenz.
+
 ## 2026-11-24: Schrittzähler nicht mehr im halben Takt
 
 **Was:** Ein als Ausreißer übersprungener Peak zählt nach, wenn er zwischen zwei Flugphasen liegt. Details in [schrittzaehler.md](algorithmen/schrittzaehler.md#änderung-24112026-kein-halber-takt-beim-loslaufen).
@@ -118,7 +148,7 @@ Replay durch den unveränderten `PpgFilter` mit den Einstellungen der Heart-Trac
 
 **Warum:** Der Lauf wirkte in der App auf den ersten 1,5 km pausiert und pausierte danach mehrmals. Die Sensordaten waren fast lückenlos, aber die App zählte in 14 von 39 Minuten keinen Schritt. Ursache war eine einzelne Lücke von 0,21 s nach 13 s, danach wartete die Engine auf Stillstand. Alle drei Stopps während des Laufs (Garmin dafür jeweils pausiert) entstanden, weil die App zum Kalibrieren Stillstand verlangte. Der Auto-Start und -Stopp war nicht die Ursache, wird aber trotzdem entfernt, weil ein scheinbar zufällig startender oder endender Lauf schwer nachvollziehbar ist. Verworfen: Lückengrenze anheben, bei langen Lücken doch neu kalibrieren, Auto-Zeiten nur verlängern.
 
-**Ergebnis:** Eine Person, OpenEarable 2.0 links, 100 Hz, 6 km in etwa 39 min, Referenz Garmin (6504 Schritte, 6012 m). Live: 2541 Schritte im Lauf, 1357 s Laufzeit. Replay mit Änderungen: 6486 Schritte (−0,3 %), 2256 s als Laufen erkannt, Distanz 6361 m (+5,8 %, ohne Kalibrierung der Schrittlänge). Ältere Aufnahmen zählen unverändert. Alle 242 Tests bestehen. Abbildung: [figures/outside6k_step_rate.png](figures/outside6k_step_rate.png).
+**Ergebnis:** Eine Person, OpenEarable 2.0 links, 100 Hz, 6 km in etwa 39 min, Referenz Garmin (6504 Schritte, 6012 m). Live: 2541 Schritte im Lauf, 1357 s Laufzeit. Replay mit Änderungen: 6486 Schritte (−0,3 %), 2256 s als Laufen erkannt, Distanz 6361 m (+5,8 %, ohne Kalibrierung der Schrittlänge). Ältere Aufnahmen zählen unverändert. Alle 242 Tests bestehen.
 
 **Offen:**
 
@@ -159,7 +189,7 @@ Replay durch den unveränderten `PpgFilter` mit den Einstellungen der Heart-Trac
 
 **Warum:** Beim Testen zählte Hinsetzen nach dem Gehen als 2 Schritte. Das Hinsetzen erzeugt einen schrittähnlichen Peak, und das Überbrücken vom 08.11. zählte ihn als 2 Schritte, weil er etwa beim 2-Fachen der Kadenz kam. Die Absenkphase davor dauert beim Hinsetzen aber etwa doppelt so lang wie bei einem Schritt. Verworfen: Überbrückung erst nach dem nächsten Schritt zählen (verwirft echte Schritte, wenn man danach stehen bleibt), Höhenänderung durch doppelte Integration (Drift so groß wie der Effekt), Kopfneigung (trennt nicht).
 
-**Ergebnis:** 3 Aufnahmen einer Person, OpenEarable 2.0 links, 100 Hz, 18.11.2026, ohne Referenzmessung. Echte Schritte: Mulde höchstens 0,40 s bzw. 0,70 Kadenzen (135 Ereignisse), Hinsetzen: 0,82 s bzw. 1,39 Kadenzen (1 Ereignis). Replay vorher → nachher: Gehen und Hinsetzen 11 → 9 (die 2 beim Hinsetzen fallen weg), Hinsetzen/Aufstehen und Gehen 11 → 10, Gehen und Laufen 135 → 135. Abbildungen unter `figures/step_replay_*.png`. 3 neue synthetische Tests, alle 80 Activity-Tracker-Tests und 222 Tests insgesamt bestehen. Rohdaten bleiben lokal.
+**Ergebnis:** 3 Aufnahmen einer Person, OpenEarable 2.0 links, 100 Hz, 18.11.2026, ohne Referenzmessung. Echte Schritte: Mulde höchstens 0,40 s bzw. 0,70 Kadenzen (135 Ereignisse), Hinsetzen: 0,82 s bzw. 1,39 Kadenzen (1 Ereignis). Replay vorher → nachher: Gehen und Hinsetzen 11 → 9 (die 2 beim Hinsetzen fallen weg), Hinsetzen/Aufstehen und Gehen 11 → 10, Gehen und Laufen 135 → 135. 3 neue synthetische Tests, alle 80 Activity-Tracker-Tests und 222 Tests insgesamt bestehen. Rohdaten bleiben lokal.
 
 **Offen:**
 

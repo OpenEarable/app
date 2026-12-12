@@ -82,8 +82,6 @@ Die Muldenlänge wird auf einer eigenen, langsameren Grundlinie gemessen (Hochpa
 | Echte Schritte (Gehen und Laufen, 135 Ereignisse) | höchstens 0,40 s | höchstens 0,70 |
 | Hinsetzen nach dem Gehen (1 Ereignis) | 0,82 s | 1,39 |
 
-Abbildungen: [Laufen](../figures/step_replay_run.png), [Gehen und Hinsetzen](../figures/step_replay_walk_sit.png), [Hinsetzen und Aufstehen](../figures/step_replay_sit_sit_sit_walk.png).
-
 **Verworfen:**
 
 - *Gezählte Überbrückung erst nach dem nächsten Schritt bestätigen.* Hätte den Fall in der Aufnahme gelöst, aber auch echte überbrückte Schritte verworfen, wenn jemand direkt danach stehen bleibt. Eine Pause nach dem Gehen bedeutet nicht, dass sich jemand hingesetzt hat.
@@ -140,10 +138,6 @@ Zeiten ab Start der Garmin-Aufzeichnung, Kalibrierung aus der Spalte `calibrated
 - Das Replay-Tool zählte nur Zeilen, in denen die App live kalibriert war, und übernahm damit den Fehler. Jetzt zählt es ab Sessionbeginn alles.
 
 **Ergebnis:** Replay der Aufnahme (Garmin-Zeitraum, 39 volle Minuten): live 2510 Schritte, nur Lücken-Änderung 4313, beide Änderungen 6440. Garmin 6550 im selben Zeitraum (−1,7 %). Pro Minute liegt das Replay meist innerhalb von ±5 Schritten der Garmin-Kadenz, ausgenommen die drei Minuten mit den Stopps zum Kalibrieren (Minute 12, 19 und 35). Mit der Änderung wären diese Stopps nicht nötig gewesen. Über den ganzen Lauf: 6486 statt 6504 Schritte. Die 3 Aufnahmen vom 18.11. und der Indoor-Lauf zählen unverändert (136, 9, 10, 36). Alle Tests bestehen, neue Tests für Lücken ohne Stillstand und abgeschnittene Laufschritte.
-
-![Schritte pro Minute beim 6-km-Lauf](../figures/outside6k_step_rate.png)
-
-Skript: [`outside6k_step_rate.py`](../figures/outside6k_step_rate.py).
 
 **Verworfen:**
 

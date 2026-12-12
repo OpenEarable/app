@@ -159,3 +159,6 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 open_wearable/devtools_options.yaml
+
+# Raw participant recordings (public repo, never commit)
+/Testdata/

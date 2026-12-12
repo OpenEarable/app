@@ -15,7 +15,7 @@ Stand: 23.11.2026. Code: [`run_tracker.dart`](../../open_wearable/lib/apps/activ
 Laufen ist kein eigener Modus der Engine. Der Schrittzähler läuft unverändert weiter, `RunTracker` bewertet seine Schritte zusätzlich. Deshalb zählen alle Schritte im Schrittzähler, auch während eines Laufs.
 
 1. **Laufschritt erkennen:** Beim Laufen sind kurz beide Füße in der Luft, der Kopf ist dann fast im freien Fall. Die gesamte Beschleunigung fällt einmal pro Schritt weit unter 1 g. Beim Gehen steht immer ein Fuß am Boden. Ein Schritt gilt als Laufschritt, wenn seit dem vorigen Schritt eine Flugphase mit |a| < 3,5 m/s² vorkam. Bestätigt der Schrittzähler mehrere Schritte auf einmal, braucht jeder eine eigene Flugphase (bis 23.11. 3,0, siehe [Änderung vom 23.11.2026](#änderung-23112026-laufen-stabiler-erkennen)).
-2. **Läuft die Person?** Ja, wenn in den letzten 6 s mindestens 4 Schritte lagen, davon mindestens 60 % Laufschritte, und der letzte Schritt höchstens 1,5 s zurückliegt. Läuft die Person bereits, reichen 40 %. Der Beginn wird dadurch etwas verspätet erkannt und in der Aufzeichnung jedes Mal zurück bis zur ersten Flugphase korrigiert, siehe [Änderung vom 24.11.2026](#änderung-24112026-beginn-des-laufens).
+2. **Läuft die Person?** Ja, wenn in den letzten 6 s mindestens 4 Schritte lagen, davon mindestens 60 % Laufschritte, und der letzte Schritt höchstens 1,5 s zurückliegt. Läuft die Person bereits, reichen 40 %. Der Beginn wird dadurch etwas verspätet erkannt und in der Aufzeichnung jedes Mal zurück bis zur ersten Flugphase korrigiert, siehe [Änderung vom 24.11.2026](#änderung-24112026-beginn-des-laufens). Das Ende wird ebenso zurück bis zur letzten Flugphase korrigiert, siehe [Änderung vom 25.11.2026](#änderung-25112026-ende-des-laufens).
 3. **Start und Stopp:** nur durch die Person. Die Karte „Running“ öffnet zuerst eine Bereitschaftsansicht, erst „Start run“ beginnt die Aufnahme. Beendet wird durch 3 s Halten, siehe [Änderung](#änderung-23112026-startknopf-und-halten-zum-beenden). Die Zeitachse beginnt beim Start, Zeit davor gehört nicht zum Lauf.
 4. **Aufzeichnen:** Ab dem Start wird alles aufgezeichnet. Ob gerade gelaufen oder gegangen wird, ändert während der Aufnahme nichts; die Live-Ansicht zeigt nur „Recording“ und Werte seit dem Start.
 5. **Zuschneiden beim Stopp:** Behalten wird die Zeitachse vom ersten bis zum letzten Abschnitt mit Laufen. Gehen, Stehen sowie Starten und Beenden der Aufnahme davor und danach fallen weg, Gehen dazwischen bleibt. Die abgeschnittene Zeit wird gespeichert und angezeigt. Ein Abschnitt zählt als Laufen, wenn er Laufzeit **und** mindestens einen Laufschritt enthält. Eine Aufnahme ganz ohne Laufen wird ungekürzt gespeichert.
@@ -54,7 +54,7 @@ Laufen ist kein eigener Modus der Engine. Der Schrittzähler läuft unverändert
 
 ## Grundlage
 
-Aufnahme vom 18.11.2026, eine Person, OpenEarable 2.0 links, 100 Hz, Gehen, Laufen (etwa 34 s), Gehen. Keine Referenzmessung, Phasen aus dem Signal abgelesen ([Abbildung](../figures/step_replay_run.png)). Rohdaten bleiben lokal.
+Aufnahme vom 18.11.2026, eine Person, OpenEarable 2.0 links, 100 Hz, Gehen, Laufen (etwa 34 s), Gehen. Keine Referenzmessung, Phasen aus dem Signal abgelesen. Rohdaten bleiben lokal.
 
 | | Schritte | Minimum von \|a\| je Schritt | unter 3 m/s² |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Aufnahme vom 18.11.2026, eine Person, OpenEarable 2.0 links, 100 Hz, Gehen, Lauf
 
 **Verworfen:** Auto-Start und -Stopp nur verlängern (löst das Vertrauensproblem nicht, und die eigentliche Ursache lag im Schrittzähler).
 
-**Ergebnis:** Replay der Aufnahme mit den Änderungen am Schrittzähler, ganze Aufnahme als ein Lauf: 2345 s Dauer (Garmin 2354 s inklusive der drei Stopps zum Kalibrieren), davon 2256 s (96 %) als Laufen erkannt, 6486 Schritte (Garmin 6504, −0,3 %), Kadenz 161 Schritte/min, Distanz 6361 m mit fester Schrittlänge 1,0 m (Garmin 6012 m, +5,8 %). Abbildung: [Schritte pro Minute](../figures/outside6k_step_rate.png), Skript [`outside6k_step_rate.py`](../figures/outside6k_step_rate.py). Live noch nicht bestätigt.
+**Ergebnis:** Replay der Aufnahme mit den Änderungen am Schrittzähler, ganze Aufnahme als ein Lauf: 2345 s Dauer (Garmin 2354 s inklusive der drei Stopps zum Kalibrieren), davon 2256 s (96 %) als Laufen erkannt, 6486 Schritte (Garmin 6504, −0,3 %), Kadenz 161 Schritte/min, Distanz 6361 m mit fester Schrittlänge 1,0 m (Garmin 6012 m, +5,8 %). Live noch nicht bestätigt.
 
 ## Auswertung 19.11.2026: Herzfrequenz gegen Brustgurt
 
@@ -179,7 +179,7 @@ Gewählt 8 m/s². **Einschränkung:** Die Schwelle ist an genau dieser Aufnahme 
 | Datenlücke > 0,12 s leert das Schrittfenster | 81 s | 15 % |
 | kein Schritt seit 1,5 s oder unter 4 Schritte | 6 s | 1 % |
 
-**Ursache 1, Schwelle:** Das Minimum von \|a\| je Schritt steigt im Lauf von im Median 1,7–1,8 (Minute 5–20) auf 2,6–2,7 m/s² (Minute 65–80). Unter 3 m/s² liegen anfangs 95–99 % der Schritte, später etwa 70 %, dann fällt das 6-s-Fenster regelmäßig unter 60 %. Von den verfehlten Schritten in diesen Abschnitten liegen 82 % zwischen 3 und 4 m/s² (Median 3,45), also knapp daneben und weit vom Gehen (ab 4,6, Median 7,4 m/s²). Abbildung: [Minimum je Schritt und Gehanteil](../figures/outside10k_flight_minimum.png).
+**Ursache 1, Schwelle:** Das Minimum von \|a\| je Schritt steigt im Lauf von im Median 1,7–1,8 (Minute 5–20) auf 2,6–2,7 m/s² (Minute 65–80). Unter 3 m/s² liegen anfangs 95–99 % der Schritte, später etwa 70 %, dann fällt das 6-s-Fenster regelmäßig unter 60 %. Von den verfehlten Schritten in diesen Abschnitten liegen 82 % zwischen 3 und 4 m/s² (Median 3,45), also knapp daneben und weit vom Gehen (ab 4,6, Median 7,4 m/s²).
 
 **Warum das Minimum steigt:** Die Dauer der Flugphase (\|a\| < 8 m/s²) bleibt bei etwa 0,14 s, die Kadenz auch. Pro Minute hängt das Minimum mit dem Median der Aufprallspitzen zusammen (r = −0,48), kaum mit Pace, Puls oder Bodenkontakt (\|r\| ≤ 0,14). Der Restvektor im Minimum zeigt überwiegend in eine feste Sensorrichtung und wächst von 1,3 auf 2,2 m/s², zugleich dreht sich der mittlere Beschleunigungsvektor um etwa 9°. Das passt zu einem verrutschten Earable oder veränderter Kopfhaltung; trennen lässt sich das mit einer Aufnahme nicht. Eine Drift des Sensors ist weniger wahrscheinlich: In Ruhe 10,0 m/s² vorher, 9,8–9,9 m/s² nachher. Das linke und rechte Bein unterscheiden sich messbar (im Median 0,56 statt zufällig 0,20 m/s²), erklären die Abschnitte aber nur zu einem kleinen Teil.
 
@@ -200,7 +200,7 @@ In den drei Gehaufnahmen vom 18.11. (42 Gehschritte) ändert keine der Schwellen
 
 **Einschränkung:** Die Schwelle wäre an diesem Lauf gewählt, dieselbe Person, wenige Gehschritte. Vor dem Umstellen fehlen zügiges Gehen und weitere Personen.
 
-**Werkzeuge:** Replay-Tool mit neuer Option `--samples-csv`, Skript [`run_walking_patches.py`](../figures/run_walking_patches.py). Es prüft, dass seine Kopie des Klassifikators in jedem Sample mit dem Replay übereinstimmt, und zeichnet die ganze Aufnahme im Stil von [`step_replay_run.png`](../figures/step_replay_run.png) mit markierten Gehabschnitten (`--before` für den Stand vor dem 23.11.; 100 px je Sekunde, 21 PNG-Teile, `index.html` fügt sie zu einem Streifen zusammen). Die Teile zeigen die Rohdaten und bleiben lokal.
+**Werkzeuge:** Replay-Tool mit neuer Option `--samples-csv`, Skript `run_walking_patches.py` (lokal, nicht im Repo). Es prüft, dass seine Kopie des Klassifikators in jedem Sample mit dem Replay übereinstimmt, und zeichnet die ganze Aufnahme mit markierten Gehabschnitten (`--before` für den Stand vor dem 23.11.; 100 px je Sekunde, 21 PNG-Teile, `index.html` fügt sie zu einem Streifen zusammen). Die Teile zeigen die Rohdaten und bleiben lokal.
 
 ## Änderung 23.11.2026: Laufen stabiler erkennen
 
@@ -332,16 +332,95 @@ Die Garmin-Pause (15 s Stehen ab 2:49) bleibt Gehen, Laufen beginnt danach bei 3
 
 **Offen:** Live-Test.
 
+## Auswertung 25.11.2026: kurze Wechsel zwischen Laufen und Gehen
+
+**Aufbau:** Drei Läufe einer Session vom 24.11.2026, eine Person, OpenEarable 2.0 links, 100 Hz, keine Datenlücken über 0,12 s, keine Referenzmessung. Die drei Exporte sind aufeinander aufbauend (jeder enthält die früheren Läufe), ausgewertet wird je Export nur der letzte Lauf. Laufabschnitte zum Vergleich aus den Flugphasen (\|a\| < 3,5 m/s²) abgelesen, also aus demselben Merkmal wie die Erkennung und nicht unabhängig davon. Sie prüfen nur den zeitlichen Verlauf, nicht die Schwelle.
+
+**Replay gegen App:** Schritte der Session gleich (236, 406, 614). Auf Sample-Ebene weicht eine Stelle ab (zwei Schritte 0,34 s später zusammen bestätigt, Ursache nicht untersucht).
+
+| | Gehen, Laufen, Gehen, Anderes | langsames Laufen am Stück | kurze Wechsel |
+| --- | --- | --- | --- |
+| Dauer | 140,3 s | 64,0 s | 83,4 s |
+| Laufen laut Flugphasen | 14,6 s | 57,3 s | 49,2 s |
+| davon als Laufen erkannt | 14,6 s | 57,3 s | 48,5 s |
+| sonstige Zeit als Laufen erkannt | 4,1 von 125,7 s | 1,8 von 6,7 s | **23,6 von 34,2 s** |
+| Schritte (Maxima der tiefpassgefilterten Vertikalbeschleunigung) | 230 (236) | 160 (165) | 198 (209) |
+
+1. **Laufen wird gefunden,** auch langsames. Nur im dritten Lauf fehlen einmal 0,7 s am Beginn (0:45,4). Der Beginn stimmt sonst überein, weil die Korrektur dieselben Flugphasen nutzt.
+2. **Das Ende des Laufens kommt 1,6–4,0 s zu spät,** 4,0 s im ersten Lauf beim Weitergehen ohne Schrittlücke.
+3. **Gehpausen von 5–6 s gehen weitgehend verloren:** In den fünf vollständigen Pausen (zusammen 28,3 s) sind nur 8,2 s (29 %) als Gehen erkannt, in der letzten (3,5 s) nichts. Das 6-s-Fenster enthält dann fast nur Laufschritte. Endet Laufen durch „kein Schritt seit 1,5 s“, melden die nächsten drei gemeinsam bestätigten Gehschritte sofort wieder Laufen, weil die alten Laufschritte noch im Fenster stehen (z. B. 0:23,0).
+4. **Schritte fehlen meist nach dem Wechsel auf Gehen:** im dritten Lauf in den fünf Pausen 49 Schritte bei 59 Maxima, in den Laufabschnitten 140 bei 141. Im zweiten fehlen alle 5 von 165 nach dem Laufen. Vermutlich, weil der Rhythmus neu bestätigt werden muss. Die Maxima stammen aus demselben Signal wie der Schrittzähler, sind also keine Referenz.
+5. **Andere Bewegungen:** 90–121 s im ersten Lauf ohne falsche Schritte und ohne Laufen. Liegestütz- und Sprungdetektor im jeweils eigenen Modus auf allen drei Aufnahmen: keine falschen Wiederholungen. Kniebeugen-Detektor: eine falsche Wiederholung beim Loslaufen des zweiten Laufs.
+6. **Varianten (als Gehen erkannt, dritter Lauf, 83 s):** Laufen endet unter 40 % (heute): 14 s / 11 s / 10 s bei Schwelle 3,0 / 3,5 / 4,0, unter 60 %: 20 / 17 / 15 s. Keine Variante kommt an die 34 s ohne Laufen heran. Das spricht für das Fenster und nicht die Schwelle als Ursache (ohne Experiment).
+
+**Protokollabweichung:** Der Ordnername nennt 20 s Laufen, 5 s Gehen, 20 s Laufen. Im Signal dauert der zweite Laufabschnitt 14,2 s (25,8–40,0 s).
+
+**Abbildungen:** Gleicher Stil wie der 10,6-km-Lauf, lokal neben den Aufnahmen (Rohdaten, nicht im Repo). `run_walking_patches.py` (lokal, nicht im Repo) kann dafür Läufe ohne Garmin-Datei zeichnen (`-` als FIT-Datei, `--run`, `--title`). Die Ausgabe für den 10,6-km-Lauf ist unverändert (alle 22 Dateien byte-gleich).
+
+**Offen:** Kürzeres Fenster oder Leeren des Fensters nach „kein Schritt seit 1,5 s“ an diesen Daten prüfen (gegen falsche Wechsel im 10,6-km-Lauf), Ursache der einen Abweichung, Schritte mit Referenz zählen.
+
+## Änderung 25.11.2026: Ende des Laufens
+
+**Was:** Sobald ein Wechsel von Laufen auf Gehen erkannt ist, werden Zeit und Schritte ohne Flugphase seit der letzten Flugphase von Laufen auf Gehen umgebucht, spiegelbildlich zur [Korrektur des Beginns](#änderung-24112026-beginn-des-laufens). Danach gilt Gehen mindestens bis zur nächsten Flugphase. Die 40-%-Grenze und die Schrittpause, die über den Wechsel entscheiden, sind unverändert.
+
+**Warum:** Wunsch des Teams nach der [Auswertung](#auswertung-25112026-kurze-wechsel-zwischen-laufen-und-gehen). Ein Wechsel wird erst nach etwa 4 s erkannt (Simulation mit idealen Schritten: 3,9–4,2 s bei 2,75–2,9 Laufschritten/s), die Gehschritte davor blieben Laufen. Die zweite Regel verhindert, dass die alten Laufschritte im Fenster die folgenden Gehschritte wieder zu Laufen machen. In beiden Aufnahmen ändert sie nichts (mit und ohne gleich), sie wirkt nur, wenn danach wieder gelaufen wird, bevor Gehen erneut erkannt ist.
+
+**Warum die Flugphase als Grenze:** Schritte können verspätet zu mehreren bestätigt werden, die Flugphase liegt an der richtigen Stelle. Gestoppt wird bei jedem Schritt mit Flugphase, ein einzelner Gehschritt mitten im Laufen wird also nicht umgebucht.
+
+**Ergebnis (Replay, eine Person, 100 Hz):**
+
+| | vorher | jetzt |
+| --- | --- | --- |
+| kurze Wechsel: Gehen in den fünf vollen Pausen | 8,2 von 28,3 s | alle 28,3 s |
+| kurze Wechsel: Laufzeit der App (Lauf 83,4 s, Laufen laut Flugphasen 49,2 s) | 72,1 s | 52,3 s |
+| kurze Wechsel: Laufschritte / Gehschritte | 188 / 10 | 152 / 46 |
+| kurze Wechsel: „Walking breaks“ der Zusammenfassung | 0 | 2 (von 5) |
+| 10,6 km: als Gehen erkannt (Garmin-Zeit ohne Pause) | 6 s | 12 s |
+| 10,6 km: Laufzeit im gekürzten Lauf | 4789,0 s | 4782,2 s |
+
+**Preis:** Im 10,6-km-Lauf (durchgehend gelaufen) werden vorhandene falsche Gehabschnitte länger, es kommen keine neuen dazu (6 → 12 s). Davon 2,5 s bei 4:24,6 und 1,7 s bei 79:29,8, beides Schritte mit flachen Flugphasen (Minimum 3,7–5,4 m/s²) bei Garmin-Kadenz 166–168. Auch der Anlauf der Garmin-Pause (1,4 s) und das Ende des Laufs (2,6 s, nach der letzten Flugphase) sind jetzt Gehen. Die Korrektur ist also nur so gut wie die Erkennung der Flugphase.
+
+**Grenzen:** Ein Abschnitt, der beim Stoppen noch nicht als Gehen erkannt ist, bleibt Laufen: die letzten 3,5 s im Lauf mit kurzen Wechseln. Der Beginn ist einmal weiterhin 0,7 s zu spät (45,4 s). Pausen unter etwa 4 s bleiben unerkannt. „Walking breaks“ der Zusammenfassung beruhen auf 5-s-Abschnitten ohne jede Laufzeit oder Laufschritt und erkennen deshalb nur zwei der fünf Pausen, siehe Auswertung.
+
+**Verworfen:** Kürzeres Fenster, weil es mehr falsche Wechsel erzeugt und hier nicht gefragt war. Nur die Zeit umbuchen, weil die Schritte in der Aufteilung Laufen/Gehen dann falsch bleiben.
+
+**Offen:** Live-Test. Schnelleres Erkennen kurzer Pausen. „Walking breaks“ unabhängig von 5-s-Abschnitten.
+
+## Auswertung 03.12.2026: Gehen–Laufen–Gehen mit zwei Personen
+
+**Aufbau:** Zwei Personen (P1, P2), je ein Lauf in derselben Session vom 29.11.2026, OpenEarable 2.0, 100 Hz, keine Datenlücken. Anweisung: nach „Start run“ 15 s gehen, 15 s laufen, danach noch etwas gehen, dann stoppen. Keine Referenzmessung (keine Stoppuhr, keine Schrittzählung von Hand). Laufabschnitte wie in der [Auswertung vom 25.11.](#auswertung-25112026-kurze-wechsel-zwischen-laufen-und-gehen) aus den Flugphasen (\|a\| < 3,5 m/s²) abgelesen, also nicht unabhängig von der Erkennung. Gerechnet mit dem Replay im Stand der [Änderung vom 25.11.2026](#änderung-25112026-ende-des-laufens). Die Python-Kopie in `run_walking_patches.py` stimmt in jedem Sample mit dem Replay überein.
+
+**Replay gegen App:** Schritte der Session nach P1 gleich (127), nach P2 228 statt 227 (Ursache nicht untersucht).
+
+| | P1 | P2 |
+| --- | --- | --- |
+| Aufnahme (Start bis Stopp) | 51,0 s | 47,1 s |
+| Laufen laut Flugphasen | 15,1–27,1 s (11,9 s) | 15,3–28,3 s (13,0 s) |
+| als Laufen erkannt | genau dieser Abschnitt | genau dieser Abschnitt |
+| sonstige Zeit als Laufen erkannt | 0 s | 0 s |
+| behaltener Lauf (App) | 15,0–30,0 s | 15,0–30,0 s |
+| Schritte Gehen vorher / Laufen / Gehen danach | 28 / 34 / 27 | 29 / 35 / 25 |
+| Maxima der tiefpassgefilterten Vertikalbeschleunigung | 29 / 34 / 33 | 29 / 35 / 29 |
+
+1. **Laufen wird bei beiden Personen exakt erkannt:** Beginn und Ende liegen auf der ersten und letzten Flugphase, kein Gehen wird als Laufen erkannt und umgekehrt. Die Korrekturen von Beginn (24.11.) und Ende (25.11.) greifen beide.
+2. **Zuschnitt:** Die 15 s Gehen vorher fallen ganz weg. Am Ende bleiben wegen der 5-s-Abschnitte 2,9 s (P1) bzw. 1,7 s (P2) Gehen im Lauf, wie unter [Bekannte Grenzen](#bekannte-grenzen) beschrieben.
+3. **Gelaufen wurde kürzer als angewiesen** (11,9 und 13,0 s statt 15 s), vermutlich ohne Uhr geschätzt. Für die Erkennung spielt das keine Rolle.
+4. **Schritte:** Im Laufen fehlt keiner gegenüber den Maxima. Nach dem Wechsel auf Gehen fehlen wie am 25.11. einige (P1 6 von 33, P2 4 von 29), sichtbar als Lücke von etwa 4 s in den gezählten Schritten direkt nach dem Laufen. Die Maxima sind keine Referenz.
+
+**Abbildungen:** Mit `run_walking_patches.py` (`-`, `--run 1` bzw. `--run 2`) im Stil des 10,6-km-Laufs, lokal neben den Aufnahmen (Rohdaten, nicht im Repo).
+
+**Offen:** Schritte nach dem Wechsel auf Gehen (Lücke von etwa 4 s), Referenz für Schritte und Laufdauer, weitere Personen und Tempi.
+
 ## Tests
 
 - `run_gap_filler_test.dart` (4 Tests): lineares Auffüllen, Grenzen, Duplikate, Pausen und Uhrwechsel, keine Sprünge aus aufgefüllten Samples.
-- `run_tracker_test.dart` (25 Tests, synthetisch): eigene Flugphase je Schritt, Korrektur des Beginns auch nach Gehpausen, kein Stehen als Laufen, aufgefüllte Samples ohne Flugphase, Fehlzeit samt Zuschnitt und JSON, flache Flugphasen gegen tiefste Gehschritte, Hysterese, Wechsel von Laufen zu Gehen unter 5 s, kurze Lücke behält Laufen ohne Zeit zu zählen, kurze Lücken beim Gehen, Rücksetzen nach langer Lücke, Flug- und Bodenkontaktzeit, Schritte in Laufzeit samt Rückfall für alte Sessions, Splits, Gehpausen, Hälften, Gleichmäßigkeit, Vergleich nur mit früheren Läufen, Erkennung, kein automatischer Start oder Stopp, Zeitachse ab 0, doppelte und vertauschte Zeitstempel, Rücksprung der Uhr, Zuschnitt mit Gehen am Anfang, in der Mitte und am Ende samt abgeschnittener Zeit, ganze Aufnahme ohne Laufen, Pausen, Aufteilung Laufen/Gehen mit Distanzkorrektur, JSON inklusive älterer automatischer Läufe (Feld `automatic` wird ignoriert).
+- `run_tracker_test.dart` (28 Tests, synthetisch): eigene Flugphase je Schritt, Korrektur des Beginns auch nach Gehpausen, Korrektur des Endes bis zur letzten Flugphase, kein Laufen aus alten Schritten im Fenster, einzelner Schritt ohne Flugphase bleibt Laufen, kein Stehen als Laufen, aufgefüllte Samples ohne Flugphase, Fehlzeit samt Zuschnitt und JSON, flache Flugphasen gegen tiefste Gehschritte, Hysterese, Wechsel von Laufen zu Gehen unter 5 s, kurze Lücke behält Laufen ohne Zeit zu zählen, kurze Lücken beim Gehen, Rücksetzen nach langer Lücke, Flug- und Bodenkontaktzeit, Schritte in Laufzeit samt Rückfall für alte Sessions, Splits, Gehpausen, Hälften, Gleichmäßigkeit, Vergleich nur mit früheren Läufen, Erkennung, kein automatischer Start oder Stopp, Zeitachse ab 0, doppelte und vertauschte Zeitstempel, Rücksprung der Uhr, Zuschnitt mit Gehen am Anfang, in der Mitte und am Ende samt abgeschnittener Zeit, ganze Aufnahme ohne Laufen, Pausen, Aufteilung Laufen/Gehen mit Distanzkorrektur, JSON inklusive älterer automatischer Läufe (Feld `automatic` wird ignoriert).
 - `activity_run_controller_test.dart` (9 Tests): kurze Lücken aufgefüllt, lange als Fehlzeit, nichts davon ohne Lauf oder in Pausen, langes Laufen oder Gehen startet bzw. beendet keinen Lauf, live ungekürzte Werte, reine Gehaufnahme wird gespeichert, Schritte zählen weiter, Übungen während eines Laufs gesperrt, Kalibrierung der Schrittlänge, Wiederherstellung nach Absturz.
 - `activity_run_ui_test.dart`: Öffnen startet keinen Lauf, Startknopf, Tippen, kurzes Halten und Abrutschen beenden nicht, Halten beendet den Lauf, Bedienungshilfen, „Recording“ ohne Laufen/Gehen-Anzeige, Live-Werte, Zusammenfassung mit Gesamt- und Laufpace, Aufteilung und abgeschnittener Zeit, Distanzkorrektur bei 320 und 390 px Breite, keine Herzfrequenz.
 
 ## Bekannte Grenzen
 
-- **Drei auswertbare Läufe draußen,** eine Person: 34 s ohne Referenz, 6 km und 10,6 km mit Garmin-Referenz. Im 10,6-km-Lauf wurden 11 % als Gehen erkannt, nach der [Änderung vom 23.11.2026](#änderung-23112026-laufen-stabiler-erkennen) im Replay unter 1 %. Die Schwelle 3,5 m/s² kann bei sehr flachem Laufstil (Joggen mit kaum Flugphase) oder bei lockerem Sitz des Earables anders liegen.
+- **Drei auswertbare Läufe draußen,** eine Person: 34 s ohne Referenz, 6 km und 10,6 km mit Garmin-Referenz. Im 10,6-km-Lauf wurden 11 % als Gehen erkannt, nach der [Änderung vom 23.11.2026](#änderung-23112026-laufen-stabiler-erkennen) im Replay unter 1 %. Die Schwelle 3,5 m/s² kann bei sehr flachem Laufstil (Joggen mit kaum Flugphase) oder bei lockerem Sitz des Earables anders liegen. Dazu kurze Läufe ohne Referenz: drei einer Person vom 24.11. und je einer von zwei Personen vom 29.11. (siehe [Auswertung](#auswertung-03122026-gehenlaufengehen-mit-zwei-personen)).
 - **Distanz und Pace sind grobe Schätzungen.** Die Schrittlänge hängt von Körpergröße und Tempo ab. Erwartet wird ein Fehler von grob ±15–25 %, bis die Distanz einmal korrigiert wurde. Ungeprüft.
 - **Keine Herzfrequenz:** entfernt, weil das Ohr-PPG beim Laufen unbrauchbar war (siehe [Auswertung](#auswertung-19112026-herzfrequenz-gegen-brustgurt)).
 - **Zuschnitt in 5-s-Abschnitten:** An jedem Ende kann bis zu ein Abschnitt Gehen im Lauf bleiben.

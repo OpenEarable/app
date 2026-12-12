@@ -101,8 +101,9 @@ void main() {
     }
     expect(s.tracker.runningSince, isNotNull);
     final bins = s.tracker.stop();
-    // The end of the first stretch is still recognised late.
-    expect(_runningSeconds(bins), inInclusiveRange(59.5, 66));
+    // Both ends are corrected (the last half step after a flight phase is not
+    // part of the running time).
+    expect(_runningSeconds(bins), inInclusiveRange(59, 61));
     // 86 running steps per stretch; none is left out at the start.
     expect(
       bins.fold<int>(0, (n, b) => n + b.stepsWhileRunning),
@@ -121,6 +122,50 @@ void main() {
       RunTracker.trimRecording(recorded).trimmedStart,
       inInclusiveRange(15, 20.5),
     );
+  });
+
+  test('the end of running is corrected back to the last flight phase', () {
+    final s = _Sim()
+      ..tracker.start()
+      ..run(30);
+    final end = s.time;
+    s.walk(6);
+    expect(s.tracker.running, isFalse);
+    expect(s.tracker.walkingSince, closeTo(end, 0.25));
+    s.run(30);
+    expect(s.tracker.walkingSince, isNull);
+    final bins = s.tracker.stop();
+    // Run 30.1 s, walk 6.05 s, run 30.1 s. Three half steps before the first
+    // or after the last flight phase of a stretch are not running time.
+    expect(_runningSeconds(bins), closeTo(60.2 - 3 * 0.175, 0.1));
+    expect(bins.fold<int>(0, (n, b) => n + b.stepsWhileRunning), 172);
+    expect(bins.fold<int>(0, (n, b) => n + b.walkingSteps), 11);
+  });
+
+  test('old running steps in the window do not make walking running', () {
+    // No step for 1.6 s ends running; the walking steps that follow are
+    // confirmed while the running steps are still in the window.
+    final s = _Sim()
+      ..tracker.start()
+      ..run(30)
+      ..still(1.6);
+    expect(s.tracker.running, isFalse);
+    s.tracker.addSteps(s.time, 3);
+    expect(s.tracker.running, isFalse);
+    s.walk(1);
+    expect(s.tracker.running, isFalse);
+    expect(_runningSeconds(s.tracker.stop()), closeTo(30, 0.5));
+  });
+
+  test('a single step without a flight phase does not end running', () {
+    final s = _Sim()
+      ..tracker.start()
+      ..run(10)
+      ..step(8)
+      ..run(10);
+    expect(s.tracker.walkingSince, isNull);
+    final bins = s.tracker.stop();
+    expect(bins.fold<int>(0, (n, b) => n + b.walkingSteps), 0);
   });
 
   test('the correction never turns standing into running', () {

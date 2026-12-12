@@ -106,8 +106,8 @@ class RunBin {
 ///
 /// Whether the person is running is decided over the recent steps, with a
 /// hysteresis: starting needs [runningShare], staying needs [leaveShare].
-/// Running is therefore recognised a few steps late. The recorded timeline is
-/// corrected each time that happens, see [runningSince].
+/// Both changes are therefore recognised a few steps late. The recorded
+/// timeline is corrected each time, see [runningSince] and [walkingSince].
 ///
 /// Runs are only started and stopped by the user (see `docs/algorithmen/
 /// laufen.md` for why automatic start/stop was removed).
@@ -177,12 +177,23 @@ class RunTracker {
   /// correction in [_update].
   final _walkingLog =
       Queue<({double time, double dt, int steps, RunBin bin})>();
+
+  /// The same for running, since the last flight phase only. The steps are
+  /// those without a flight phase.
+  final _runningLog = <({double time, double dt, int steps, RunBin bin})>[];
   double _airborneSinceStep = 0;
   double? _lastStepTime;
   double? _lastTime;
 
   bool _running = false;
   double? _runningSince;
+  double? _walkingSince;
+
+  /// End of the last flight phase.
+  double? _lastFlight;
+
+  /// Set when running ends, until the next flight phase.
+  bool _awaitFlight = false;
 
   /// Closed bins of the active run.
   final _bins = <RunBin>[];
@@ -198,6 +209,12 @@ class RunTracker {
   /// running. Usually before the moment [running] became true: the flight
   /// phases leading up to it are recorded as running afterwards.
   double? get runningSince => _runningSince;
+
+  /// Sensor time from which walking was recorded after running, null while
+  /// running and before the first running. This is the end of the last flight
+  /// phase, so before the moment [running] became false: the steps without a
+  /// flight phase leading up to it are recorded as walking afterwards.
+  double? get walkingSince => _walkingSince;
 
   /// Whether a run is being recorded.
   bool get active => _active;
@@ -236,8 +253,12 @@ class RunTracker {
         _recentSteps.clear();
         _dips.clear();
         _walkingLog.clear();
+        _runningLog.clear();
         _running = false;
         _runningSince = null;
+        _walkingSince = null;
+        _lastFlight = null;
+        _awaitFlight = false;
       }
       return;
     }
@@ -248,6 +269,9 @@ class RunTracker {
         _dipsSinceStep.add(time);
       }
       _lastBelow = time;
+      _lastFlight = time;
+      _awaitFlight = false;
+      _runningLog.clear();
     }
     if (filled) {
       _lastStepTime = null; // No gait timing from this step.
@@ -266,6 +290,9 @@ class RunTracker {
     _covered += dt;
     if (_running) {
       bin.runningSeconds += dt;
+      if (time != _lastFlight) {
+        _runningLog.add((time: time, dt: dt, steps: 0, bin: bin));
+      }
     } else {
       _walkingLog.add((time: time, dt: dt, steps: 0, bin: bin));
     }
@@ -301,6 +328,7 @@ class RunTracker {
     bin.flightSteps += flights;
     if (_running) {
       bin.stepsWhileRunning += steps;
+      _runningLog.add((time: time, dt: 0, steps: steps - flights, bin: bin));
     } else {
       _walkingLog.add((time: time, dt: 0, steps: steps, bin: bin));
     }
@@ -325,6 +353,7 @@ class RunTracker {
     _bin = null; // Time before the start does not belong to the run.
     _bins.clear();
     _walkingLog.clear();
+    _runningLog.clear();
     _covered = 0;
     _active = true;
   }
@@ -364,14 +393,21 @@ class RunTracker {
   /// walking to running. That reaches back to the last step without a flight
   /// phase at most, and not across a pause between flight phases, so standing
   /// is never turned into running.
+  ///
+  /// When running ends, the time and the steps without a flight phase since
+  /// the last flight phase are changed from running to walking. Walking then
+  /// lasts at least until the next flight phase: otherwise the old running
+  /// steps still in the window made the following walking steps running again.
   void _update(double time) {
     final wasRunning = _running;
     _running = _classify(time);
     if (!_running) {
+      if (wasRunning) _correctEndOfRunning(time);
       _runningSince = null;
       return;
     }
     if (wasRunning) return;
+    _walkingSince = null;
     final walked = _recentSteps.lastWhere(
       (s) => !s.$2,
       orElse: () => (double.negativeInfinity, false),
@@ -391,8 +427,23 @@ class RunTracker {
     _runningSince = since;
   }
 
+  void _correctEndOfRunning(double time) {
+    for (final entry in _runningLog) {
+      final bin = entry.bin;
+      bin.runningSeconds -= entry.dt;
+      // Rounding must not leave running time behind (see RunBin.isRunning).
+      if (bin.runningSeconds < 1e-6) bin.runningSeconds = 0;
+      bin.stepsWhileRunning -= entry.steps;
+      _walkingLog.add(entry);
+    }
+    _runningLog.clear();
+    _walkingSince = _lastFlight ?? time;
+    _awaitFlight = true;
+  }
+
   bool _classify(double time) {
-    if (_recentSteps.length < minimumSteps ||
+    if (_awaitFlight ||
+        _recentSteps.length < minimumSteps ||
         time - _recentSteps.last.$1 > maxStepPause) {
       return false;
     }

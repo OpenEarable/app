@@ -126,7 +126,9 @@ person is running when at least 4 steps in the last 6 s include ≥ 60 % running
 steps and the last step is at most 1.5 s old; once running, 40 % are enough.
 Steps confirmed together need a flight phase each. Whenever running begins,
 the recorded timeline is corrected back to the first flight phase leading up
-to it. Data gaps up to 1.5 s keep this state, longer ones reset it.
+to it. Whenever it ends, the time and the steps without a flight phase since
+the last flight phase become walking, and walking lasts at least until the next
+flight phase. Data gaps up to 1.5 s keep this state, longer ones reset it.
 During a run, gaps of 0.12–0.6 s are first filled by linear interpolation
 (`RunGapFiller`); jumps and exercises never use filled samples. Longer gaps
 are not part of the run and are shown as data missing due to connection

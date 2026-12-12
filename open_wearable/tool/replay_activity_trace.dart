@@ -18,7 +18,7 @@ import 'package:open_wearable/apps/activity_tracker/models/run_tracker.dart';
 /// the low-passed input of the step detector, filled marks interpolated
 /// samples), e.g. for plotting where the run classifier reported running.
 /// `running` is what is recorded, so including the later correction of the
-/// start of running.
+/// start and the end of running.
 ///
 /// The trace is replayed as a run, so short data gaps in steps mode are filled
 /// as in the app. `--no-gap-fill` turns this off.
@@ -198,6 +198,21 @@ Future<void> main(List<String> arguments) async {
                   time: row.time,
                   before: row.before,
                   running: true,
+                  after: row.after,
+                );
+              }
+              final walkingSince = runTracker.walkingSince;
+              for (var i = sampleRows.length - 1;
+                  walkingSince != null &&
+                      i >= 0 &&
+                      sampleRows[i].running &&
+                      sampleRows[i].time > walkingSince;
+                  i--) {
+                final row = sampleRows[i];
+                sampleRows[i] = (
+                  time: row.time,
+                  before: row.before,
+                  running: false,
                   after: row.after,
                 );
               }
