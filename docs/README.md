@@ -13,7 +13,7 @@ Hier sammeln wir alles, was wir für Zwischenpräsentation, Abschlusspräsentati
 | `praesentationen/` | Gliederung und Kernaussagen je Termin | Zwischen- und Abschlusspräsentation |
 | `figures/` | Abbildungen samt Quelle oder Skript | Präsentationen und Paper |
 
-Algorithmusberichte: [Liegestütz-Zählung](algorithmen/liegestuetze.md), [Schrittzähler](algorithmen/schrittzaehler.md), [Laufen](algorithmen/laufen.md).
+Algorithmusberichte: [Liegestütz-Zählung](algorithmen/liegestuetze.md), [Schrittzähler](algorithmen/schrittzaehler.md), [Laufen](algorithmen/laufen.md), [Sprunghöhe](algorithmen/sprunghoehe.md).
 Weitere Pfade legen wir an, sobald es dafür Inhalt gibt.
 
 ## Journal-Eintrag

@@ -1,6 +1,6 @@
 # Liegestütz-Zählung: Algorithmusprüfung
 
-Stand: 10.11.2026. Manuell gewählter Push-up-Modus, ohne ML.
+Stand: 29.11.2026. Manuell gewählter Push-up-Modus, ohne ML.
 
 ## Aktueller Stand nach der Lowering-Rückmeldung
 
@@ -12,12 +12,12 @@ Eine zeitbegrenzte Restgeschwindigkeitskorrektur und ein Vergleich von
 Spitzengeschwindigkeit × Phasendauer helfen bei kontinuierlichen Zyklen. Nach
 einem Halt ist dieser alternative Phasenvergleich deaktiviert, damit die
 Wartezeit keine unvollständige Rückkehr vervollständigt. Der Mindestproxyhub
-beträgt nun 0,015 m und ist weiterhin keine gemessene anatomische Tiefe.
+beträgt 0,014 m und ist keine gemessene anatomische Tiefe.
 
-Eine lokale Aufnahme (ca. 100 Hz, keine Lücken >120 ms) liefert im Replay
-6 statt vorher 3 Zählungen. Die Selbstauskunft beträgt nur ungefähr 5–7,
-exakte Referenzannotation fehlt. Alle 49 Push-up-Tests bestehen; das ersetzt
-keine unabhängige Nutzerevaluation. Rohdaten werden nicht eingecheckt.
+Die lokale Aufnahme vom 10.11. (ca. 100 Hz, keine Lücken >120 ms) ergibt
+weiterhin 6 Zählungen. Die Selbstauskunft beträgt ungefähr 5–7 und eine exakte
+Referenzannotation fehlt. Ein synthetischer Test mit langsamem, kleinem Kopfhub
+ergibt jetzt 6 von 6 Zählungen statt 0. Rohdaten werden nicht eingecheckt.
 
 ## Befund und Entscheidung
 
@@ -40,24 +40,29 @@ verworfen, weil es bei nahtlosen Wiederholungen neue Integrationsfehler erzeugt.
 
 1. Die gemeinsame IMU-Vorverarbeitung schätzt die Schwerkraftrichtung und glättet
    die projizierte vertikale Beschleunigung.
-2. Der Push-up-Detektor verlangt 0,7 s mit ruhigem Beschleunigungs- und Gyrosignal.
-   Der Restoffset wird erst nach 0,45 s Filter-Einschwingzeit gemittelt.
+2. Der Push-up-Detektor verlangt 0,5 s mit ruhigem Beschleunigungs- und Gyrosignal.
+   Die geglättete Beschleunigung darf dabei um bis zu 0,10 m/s² vom ersten
+   ruhigen Sample abweichen. Der Restoffset wird über die letzten 0,25 s gemittelt.
 3. Die offsetbereinigte Beschleunigung wird kurzfristig integriert. Der
    Positionswert bleibt während einer Pause erhalten.
-4. Auf Absenken folgt eine Rückbewegung von mindestens 75 % der geschätzten
-   Absenkung. Ein vom Rückbewegungstempo abhängiger Umkehrpunkt bestätigt die Zählung. Eine
-   Mindestbewegung und Mindestdauer verwerfen kleine beziehungsweise kurze Zyklen.
+4. Die Rückbewegung beginnt ab einer geschätzten Aufwärtsgeschwindigkeit
+   von 0,012 m/s. Die ungedämpfte Referenz verlangt mindestens 70 % Rückweg.
+   Bei kontinuierlicher Bewegung kann alternativ der gedämpfte Positionswert
+   ab 72 % Rückweg zusammen mit dem Phasenvergleich die Rückkehr bestätigen.
+   Die Driftkorrektur kann eine Rückkehr nur bestätigen, wenn die ungedämpfte
+   Referenz vorher gesunken ist und inzwischen wieder steigt. Abbremsen am
+   oberen Ende und Mindestdauer sichern die Zählung zusätzlich ab.
 5. Nahe Stillstand darf die Geschwindigkeit korrigiert werden, nicht die aktive
    Absenkung. Restgeschwindigkeit bleibt beim Übergang zur nächsten Wiederholung
-   erhalten. Große Kopfrotationen, Übersteuerung, Richtungswechsel und Zeitlimit
+   erhalten. Große Kopfrotationen, abrupte oder längere Übersteuerung,
+   Richtungswechsel und Zeitlimit
    verwerfen nur die aktuelle Bewegung, nicht die Satzkalibrierung. Dabei bleibt
-   der Detektor bereit; ein erneuter 0,7-s-Halt ist nicht nötig. Datenlücken,
-   Pausen und Moduswechsel setzen weiterhin die Kalibrierung zurück.
+   der Detektor bereit; ein erneuter Halt in der Startposition ist nicht nötig.
+   Datenlücken, Pausen und Moduswechsel setzen weiterhin die Kalibrierung zurück.
 
-Die Schwellwerte sind Heuristiken. Insbesondere der Positionsproxy mit 0,025 m
-Mindestamplitude ist keine gemessene anatomische Tiefe. Bei nur geringer
-Beschleunigung kann ein IMU-Detektor Stillstand nicht sicher von konstanter
-Geschwindigkeit unterscheiden. Ein kurzer Halt in der oberen Position hilft
+Die Schwellwerte sind Heuristiken. Bei nur geringer Beschleunigung kann ein
+IMU-Detektor Stillstand nicht sicher von Bewegung mit konstanter Geschwindigkeit
+unterscheiden. Ein kurzer Halt in der oberen Position hilft
 bei der Bestätigung der letzten Wiederholung.
 
 ## Evaluation und Grenzen
@@ -122,3 +127,41 @@ Rückwegvergleich, Mindestdauer und Gyroskop-Grenze bleiben unverändert.
 Eine stärkere Absenkung des Mindesthubs wurde verworfen, weil dann eine
 Teilbewegungs-Gegenprobe fälschlich zählte. Nur vorhandene Push-up-Tests und lokaler
 Replay wurden erneut ausgeführt; keine neue vollständige Evaluationsrunde.
+
+## Prüfung der Startposition am 29.11.2026
+
+Replay derselben Aufnahmen vor und nach der Anpassung. Die Zeit bis „Ready“
+beginnt mit dem ersten Sample der Session, also noch während des Einnehmens
+der Startposition.
+
+| Aufnahme | Soll | Zeit bis „Ready“ vorher → nachher | Zählungen Original → Startprüfung → Drehspitzenprüfung |
+| --- | ---: | --- | --- |
+| Tempowechsel | 11 | 12,2 s → 10,1 s | 6 → 8 → 11 |
+| Gemischte Bewegungen | 11 | 4,1 s → 1,1 s | 11 → 7 → 7 |
+| Halteposition | 0 | nie → 8,4 s | 0 → 0 → 0 |
+
+Eine Drehspitze zwischen 1,6 und 2 rad/s beim Hochdrücken verwirft die
+angefangene Bewegung erst ab 50 ms. Gezählt wird erst, wenn das Gyrosignal
+wieder unter der Abbruchschwelle liegt. Längere oder stärkere Drehungen
+verwerfen die Bewegung weiterhin. Die ältere Aufnahme vom 10.11. bleibt bei
+6 Zählungen. Ohne Zeitmarken für die einzelnen Bewegungen lässt sich auch bei
+passender Gesamtsumme nicht überprüfen, ob jede Zählung korrekt ist.
+
+Eine weitere Aufnahme mit sechs Liegestützen enthielt fünf Zählungen im
+App-Export und vier im Replay vor der Anpassung. Nach dem Einnehmen der
+Startposition blieb ein positiver Restoffset. Dadurch begann die erste
+Abwärtsbewegung mit bereits aufgelaufenem Aufwärtsweg. Jetzt beginnt im
+Bereitschaftszustand die Wegmessung neu, sobald das Signal oberhalb des
+Bezugspunkts von aufwärts zu abwärts wechselt. Wenn beide Wegschätzungen die
+Rückkehr bestätigen, kann auch ein deutlicher Geschwindigkeitsabfall das
+obere Ende bestätigen. Das Replay zählt jetzt sechs. Tempowechsel und
+Halteposition bleiben bei elf und null. Der gemischte Clip ergibt neun
+Zählungen, deren Zuordnung ohne Einzelannotation offenbleibt.
+
+Im nächsten Satz mit 20 Liegestützen registrierte die App 19. Bei 35,9 s
+erreichte eine Beschleunigungsachse für drei Samples das Messlimit. Der
+Detektor verwirft eine bereits begonnene Wiederholung deshalb nicht mehr,
+wenn die Übersteuerung höchstens 40 ms dauert, das Signal ohne abrupten Sprung
+ans Messlimit kommt und die Drehgeschwindigkeit unter der Abbruchgrenze
+bleibt. Die übersteuerten Samples werden übersprungen. Das Replay ergibt 20
+Zählungen, die übrigen Aufnahmen behalten ihre bisherigen Zählwerte.

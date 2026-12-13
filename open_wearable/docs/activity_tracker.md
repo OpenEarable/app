@@ -8,37 +8,45 @@ phone screens on the core page of the [approved Figma file](https://www.figma.co
 ## Flow and scope
 
 1. Connect an OpenEarable with three-axis accelerometer and gyroscope streams.
-2. Check the fit and stand still for 1.5 seconds. Start tracking once calibrated.
-3. Steps continue across mini-app navigation. Choose Squats or Push-ups, hold the
-   starting position briefly, then perform complete down/up cycles. Finish each
-   set before starting another exercise. Exercise sets suppress step counting.
-4. Jump test detects take-off/free flight/landing and displays an estimated
-   height only when the timing and signal pass the quality checks. Jumps can
-   also be detected between exercises after a still preparation period.
-5. Pause/resume preserves confirmed counts. Disconnects require still
-   calibration before counting resumes. Short data gaps inside the stream only
-   discard incomplete movements and keep the calibration, so counting continues
-   while running.
-6. End the session from the overview menu. History, reference trials, JSON and
-   CSV exports are available in Sessions. Leaving the mini-app does not end an
-   active session; leaving readiness without starting releases its sensors.
-   The app tile also opens without a connected wearable, so history and an
-   interrupted session remain accessible offline.
-7. The overview card opens the run screen without starting a run. **Start run**
+2. Check the fit and stand still for 1.5 seconds.
+3. "Continue" opens a separate activity screen; the readiness screen records
+   nothing. Choose one of four activities: Steps, Squats, Push-ups or Jump
+   test. Each tile starts its own session (`ActivitySession.kind`).
+4. Squats and push-ups: hold the starting position briefly, then perform
+   complete down/up cycles. The session holds one set.
+5. In a Steps session, the run card opens the run screen without starting a run. **Start run**
    begins the recording; in the same place it becomes **Hold to end run**, which
    has to be held for 3 s (`ActivityHoldButton`). There is no automatic start or stop. The live view
    shows totals since the start; running or walking does not change anything
    while recording. On stop, walking and standing before the first and after
    the last running stretch are trimmed (the trimmed time is kept and shown);
    walking in between counts. A recording without running is kept whole.
-   Steps keep counting during a run. Exercise sets are disabled while a run is
-   active. The run summary splits time, steps, distance, cadence, pace and
+   Steps keep counting during a run. The run summary splits time, steps, distance, cadence, pace and
    step length into running and walking, shows total and running pace,
    kilometre splits, walking breaks, first vs. second half, cadence
    steadiness, estimated ground contact and flight time, a comparison with
    earlier runs, charts, and lets the user correct the estimated distance. Heart rate was
    removed: the ear PPG gave no usable values while running (compared with a
    chest strap).
+6. Jump test detects take-off/free flight/landing and displays an estimated
+   height only when the timing and signal pass the quality checks. No still
+   stance is needed. Only jump sessions record jumps.
+7. Pause/resume preserves confirmed counts. Disconnects require still
+   calibration before counting resumes. Short data gaps inside the stream only
+   discard incomplete movements and keep the calibration, so counting continues
+   while running.
+8. "End session" or back (after a confirmation) ends exactly that session and
+   returns to the activity screen. A session never keeps running in the background.
+   The wearable stays streaming and calibrated, so the next activity starts
+   without reconnecting. Leaving the tracker ends any running session and
+   releases its sensors.
+9. History, reference trials, JSON and CSV exports are available in Sessions.
+   The app tile also opens without a connected wearable, so history and an
+   interrupted session remain accessible offline. Sessions saved before
+   `kind` existed are listed as "Workout". Finished sessions can be deleted
+   from the list after a confirmation; this removes the snapshot entry, the raw
+   CSV and exports, and subtracts its steps from the day it started. The
+   running session has no delete button.
 
 There is no ML, automatic exercise selection, stairs classifier or microphone
 processing in this implementation. The user selects exercises and starts runs; within a run, running and walking
@@ -116,9 +124,16 @@ a full body cycle cannot always be inferred from the ear.
 Jump height uses `h = g * flight_time² / 8`, with still preparation, propulsion,
 a low-acceleration flight interval and landing confirmation. Similar take-off
 and landing posture is assumed. It estimates ballistic flight height, not
-absolute head displacement. Samples slower than 40 Hz, ambiguous landings and
-clipped impacts produce an unavailable height. The ±2 g clipping heuristic is
-conservative for the OE2 compact format.
+absolute head displacement. Take-off and landing are the interpolated crossings
+of a 3.5 m/s² free-fall threshold, so clipped impact peaks do not affect the
+height. Take-off is the first crossing after the last push sample; only an
+impact ends the flight, so head oscillation after toe-off and in-air bumps do
+not shorten it. Samples slower than 40 Hz and ambiguous landings produce an unavailable
+height. A fixed offset (`ActivityEngine.jumpFlightOffset`, 40 ms) is subtracted
+from every measured flight, because at the ear free fall starts before toe-off.
+It was fitted against 240 fps video (1 person, 30 jumps) and must be refitted
+with more participants. Validity limits apply to the raw flight time. Exports
+with the offset carry `algorithmVersion: heuristic-2`.
 
 Running is recognised per step: a step counts as running if the total
 acceleration fell below 3.5 m/s² (flight phase) since the previous step. The

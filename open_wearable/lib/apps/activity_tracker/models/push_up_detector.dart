@@ -8,7 +8,10 @@ import 'dart:math' as math;
 /// A separate undamped reference protects a held descent from being erased
 /// by damping and then mistaken for a complete return.
 class PushUpDetector {
-  static const _minimumExcursion = 0.015;
+  static const _minimumExcursion = 0.014;
+  static const _setupSeconds = 0.5;
+  static const _headTurnSpeed = 1.6;
+  double _rotationSeconds = 0;
   double _velocity = 0, _position = 0, _minimum = 0;
   double _began = 0, _settle = 0, _quiet = 0, _returnPeak = 0;
   double _baseline = 0, _baselineSum = 0;
@@ -26,11 +29,20 @@ class PushUpDetector {
   /// Current phase for live exercise feedback.
   String phase = 'Hold the start position';
 
+  /// Fraction of the required quiet window, or null once ready to count.
+  double? get setupProgress =>
+      _settle < _setupSeconds ? _settle / _setupSeconds : null;
+
+  /// Only retain a pending cycle through clipping when the head is steady.
+  bool canBridgeClipping(double angularSpeed) =>
+      _state != 0 && angularSpeed <= _headTurnSpeed;
+
   /// Discards the current movement and requires a new quiet starting window.
   void reset() {
     _velocity =
         _position = _minimum = _began = _settle = _quiet = _returnPeak = 0;
     _baseline = _baselineSum = 0;
+    _rotationSeconds = 0;
     _baselineSamples = 0;
     _settleAnchor = null;
     _referenceVelocity = _referencePosition =
@@ -44,11 +56,12 @@ class PushUpDetector {
   /// Drops one uncertain movement while keeping an established set calibration.
   /// Pauses, data gaps and mode changes still use [reset] for a fresh setup.
   void discardMovement() {
-    if (_settle < 0.7) {
+    if (_settle < _setupSeconds) {
       reset();
       return;
     }
     _velocity = _position = _minimum = _began = _quiet = _returnPeak = 0;
+    _rotationSeconds = 0;
     _referenceVelocity = _referencePosition =
         _referenceMinimum = _referenceSeconds = _referenceInitialVelocity = 0;
     _loweringPeak = _returnBegan = 0;
@@ -59,17 +72,20 @@ class PushUpDetector {
 
   /// Returns one only after a descent and a substantial return to its origin.
   int add(double time, double acceleration, double dt, double angularSpeed) {
-    // The engine handles data gaps and clipping. Reject large head rotations
-    // locally as well; the settling window must include a quiet gyroscope.
-    if (angularSpeed > 1.6) {
+    // A brief rotation during the return may be part of the push-up. Keep
+    // the candidate through short spikes, then confirm once the gyro settles.
+    _rotationSeconds =
+        angularSpeed > _headTurnSpeed ? _rotationSeconds + dt : 0;
+    if (_rotationSeconds > 0 &&
+        (_state != 2 || angularSpeed >= 2 || _rotationSeconds >= 0.05)) {
       discardMovement();
       return 0;
     }
-    if (_settle < 0.7) {
+    if (_settle < _setupSeconds) {
       final quiet = acceleration.abs() < 0.5 && angularSpeed < 0.18;
       if (!quiet ||
           (_settleAnchor != null &&
-              (acceleration - _settleAnchor!).abs() > 0.05)) {
+              (acceleration - _settleAnchor!).abs() > 0.10)) {
         _settle = _baselineSum = 0;
         _baselineSamples = 0;
         _settleAnchor = null;
@@ -78,11 +94,14 @@ class PushUpDetector {
         _settleAnchor ??= acceleration;
         _settle += dt;
         // Let the causal low-pass filter settle before measuring its offset.
-        if (_settle >= 0.45) {
+        if (_settle >= _setupSeconds - 0.25) {
           _baselineSum += acceleration;
           _baselineSamples++;
         }
-        if (_settle >= 0.7) _baseline = _baselineSum / _baselineSamples;
+        if (_settle >= _setupSeconds) {
+          _baseline = _baselineSum / _baselineSamples;
+          phase = 'Ready · lower your body';
+        }
       }
       return 0;
     }
@@ -122,11 +141,24 @@ class PushUpDetector {
     }
     if (_state == 0) {
       phase = 'Ready · lower your body';
+      if (_position > 0 && previousVelocity >= 0 && _velocity < 0) {
+        // Start measuring the descent at this turning point. An earlier rise
+        // or idle drift must not cancel out the next downward movement.
+        _position = _minimum = 0;
+        _referencePosition = _referenceMinimum = _referenceSeconds = 0;
+        _referenceInitialVelocity = _referenceVelocity;
+      }
       _minimum = math.min(_minimum, _position);
       if (_position < -_minimumExcursion * 0.4 && _velocity < -0.019) {
         _state = 1;
         _began = time;
         _loweringPeak = -_velocity;
+        if (_referenceMinimum >= 0) {
+          // Re-anchor a reference that drifted upwards while waiting to start.
+          _referencePosition = _referenceMinimum = _position;
+          _referenceVelocity = _referenceInitialVelocity = _velocity;
+          _referenceSeconds = 0;
+        }
         phase = 'Lowering';
       } else if (_quiet >= 0.25) {
         _position = _minimum = _referenceVelocity =
@@ -135,7 +167,7 @@ class PushUpDetector {
     } else if (_state == 1) {
       _loweringPeak = math.max(_loweringPeak, -_velocity);
       _minimum = math.min(_minimum, _position);
-      if (_minimum <= -_minimumExcursion && _velocity > 0.013) {
+      if (_minimum <= -_minimumExcursion && _velocity > 0.012) {
         _state = 2;
         _returnPeak = _velocity;
         _returnBegan = time;
@@ -152,7 +184,11 @@ class PushUpDetector {
                 (_referenceInitialVelocity + _referenceVelocity) *
                 _referenceSeconds,
       );
-      final referenceReturned = correctedReturn >= _referenceMinimum * 0.3 &&
+      // Drift correction can move the estimate towards the start even while
+      // it is still falling. Require an observed descent and rise as well.
+      final referenceReturned = _referenceMinimum <= -_minimumExcursion &&
+          _referencePosition > _referenceMinimum &&
+          correctedReturn >= _referenceMinimum * 0.3 &&
           correctedReturn - _referenceMinimum >= _minimumExcursion * 0.75;
       // Duration-normalised peak speeds provide an alternate consistency
       // check for continuous cycles. Disable it after a hold so waiting
@@ -161,15 +197,22 @@ class PushUpDetector {
       final upEnvelope = _returnPeak * (time - _returnBegan);
       final comparableReturn =
           !_heldDescent && downEnvelope > 0 && upEnvelope >= downEnvelope * 0.9;
-      final proxyReturned = _position >= _minimum * 0.25 &&
+      final proxyReturned = _position >= _minimum * 0.28 &&
           _position - _minimum >= _minimumExcursion * 0.75;
       final returned = referenceReturned || (proxyReturned && comparableReturn);
-      // Slow, small movements need a relative top-speed check. A fixed
-      // tolerance could otherwise confirm them while still moving upwards.
+      // When both estimates show a return, a 90% drop in upward speed can
+      // confirm the top even if residual bias keeps the estimate above zero.
+      final slowedAfterReturn = referenceReturned &&
+          proxyReturned &&
+          _velocity.abs() <= _returnPeak * 0.10;
       final nearTop = _referenceVelocity.abs() <= 0.025 ||
           _velocity.abs() <= math.min(0.04, _returnPeak * 0.3) ||
+          slowedAfterReturn ||
           _velocity <= 0;
-      if (returned && nearTop && time - _began >= 0.5) {
+      if (returned &&
+          nearTop &&
+          _rotationSeconds == 0 &&
+          time - _began >= 0.5) {
         _state = 0;
         // Keep residual velocity for the start of the next continuous cycle;
         // resetting it mid-transition would inject integration drift.

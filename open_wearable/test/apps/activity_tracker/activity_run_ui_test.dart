@@ -52,11 +52,24 @@ void main() {
       source.still();
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Start tracking'));
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      // Runs are part of a Steps session.
+      await tester.tap(find.text('Steps'));
       await tester.pumpAndSettle();
 
       final runCard = find.text('Running');
-      await tester.scrollUntilVisible(runCard, 200);
+      await tester.scrollUntilVisible(
+        runCard,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Centre it, so the bottom buttons do not cover it.
+      await Scrollable.ensureVisible(
+        tester.element(runCard),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(runCard);
       await tester.pumpAndSettle();
       // Opening the page does not start a run.

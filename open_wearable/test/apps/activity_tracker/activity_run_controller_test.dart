@@ -16,7 +16,7 @@ Future<(ActivityTrackerController, ReplayActivitySource, MemoryActivityStorage)>
   );
   await c.prepare('ear');
   source.still();
-  await c.start();
+  await c.startActivity(ActivityKind.steps);
   return (c, source, storage);
 }
 
@@ -146,12 +146,13 @@ void main() {
     c.dispose();
   });
 
-  test('exercises are blocked during a run; ending the session ends it',
+  test('runs belong to step sessions; ending the session ends the run',
       () async {
     final (c, source, _) = await _tracking();
     c.startRun();
     source.run(30);
-    c.startExercise(ActivityKind.squats);
+    // Another activity cannot start while the session (and run) is active.
+    await c.startActivity(ActivityKind.squats);
     expect(c.mode, ActivityKind.steps);
     final session = await c.finish();
     expect(session!.runs.single.endReason, 'session');
