@@ -1,5 +1,6 @@
 import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_wearable/apps/posture_tracker/view_model/posture_tracker_view_model.dart';
 import 'package:open_wearable/widgets/sensors/sensor_page_spacing.dart';
@@ -133,7 +134,8 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                       ),
                     ),
-                    Switch.adaptive(
+                    AppSwitch(
+                      semanticLabel: 'Enable bad posture feedback',
                       value:
                           postureTrackerViewModel.badPostureSettings.isActive,
                       onChanged: (value) {
