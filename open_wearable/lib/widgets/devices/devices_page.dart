@@ -607,6 +607,7 @@ class DeviceRow extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       isDismissible: true,
       enableDrag: true,

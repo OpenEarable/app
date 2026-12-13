@@ -183,6 +183,8 @@ class SensorConfigurationValueRow extends StatelessWidget {
   ) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
       isDismissible: true,

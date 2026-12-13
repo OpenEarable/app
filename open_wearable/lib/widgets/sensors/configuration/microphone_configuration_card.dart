@@ -173,6 +173,8 @@ class _MicrophoneConfigurationCardState
   ) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       builder: (modalContext) {
         return ChangeNotifierProvider.value(
           value: recorderProvider,
