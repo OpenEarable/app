@@ -90,9 +90,11 @@ class ActivityStorage {
     await json.writeAsString(
       const JsonEncoder.withIndent('  ').convert({
         'schemaVersion': 1,
-        'algorithmVersion': 'heuristic-2',
+        'algorithmVersion': 'heuristic-4',
         'heightModel':
             'g * flight_seconds^2 / 8; equal take-off and landing posture assumed',
+        'takeoffModel':
+            'takeoffSpeed^2 / 2g; speed integrated from the last quiet stance to toe-off; needs ±8 g IMU range',
         'session': session.toJson(),
       }),
     );

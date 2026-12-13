@@ -64,7 +64,7 @@ Präsentationen und Paper entstehen aus dieser Doku, deshalb wird sie **laufend*
   - `lib/view_models/`: übergreifender Zustand (Provider), `lib/router.dart`: Routen, `lib/main.dart`: Start.
   - `test/`: Tests, `docs/`: App-Doku von Upstream. Bei Architekturänderungen mitpflegen.
 - `docs/`: unsere Praktikumsdoku.
-- Sensorzugriff läuft über das Paket `open_earable_flutter`. Beispiel: `lib/apps/posture_tracker/model/earable_attitude_tracker.dart`.
+- Sensorzugriff läuft über das Paket `open_earable_flutter`, eingebunden als gepatchte Kopie in `open_wearable/third_party/` (IMU mit ±8 g, siehe README dort). Beispiel: `lib/apps/posture_tracker/model/earable_attitude_tracker.dart`.
 
 ## Entwickeln
 

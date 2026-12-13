@@ -231,7 +231,8 @@ class ActivitySummaryPage extends StatelessWidget {
                             ),
                           ),
                           subtitle: ActivityCaption(
-                            session.jumps[i].reason ?? 'Good signal',
+                            session.jumps[i].reason ??
+                                session.jumps[i].crossCheck,
                           ),
                           trailing: Text(
                             session.jumps[i].heightCm == null

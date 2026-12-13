@@ -1,6 +1,6 @@
 # Sprunghöhe
 
-Stand: 21.11.2026. Code: [`activity_engine.dart`](../../open_wearable/lib/apps/activity_tracker/models/activity_engine.dart), Klasse `_JumpDetector`. Grundlage ist Phils Prototyp vom 06.11.2026.
+Stand: 01.12.2026. Code: [`activity_engine.dart`](../../open_wearable/lib/apps/activity_tracker/models/activity_engine.dart), Klasse `_JumpDetector`. Grundlage ist Phils Prototyp vom 06.11.2026.
 
 ## Ansatz: Flugzeit
 
@@ -10,7 +10,7 @@ Während der Flugphase ist der Kopf im freien Fall, der Beschleunigungssensor mi
 h = g · t² / 8
 ```
 
-Das ist dieselbe Methode, die Kontaktmatten und Slow-Motion-Apps nutzen. Sie setzt voraus, dass Absprung- und Landehaltung gleich sind (gestreckte Beine).
+Das ist dieselbe Methode, die Kontaktmatten und Slow-Motion-Apps nutzen. Sie setzt voraus, dass Absprung- und Landehaltung gleich sind (gestreckte Beine). Seit 01.12.2026 prüft eine zweite Schätzung aus der Absprunggeschwindigkeit genau diese Annahme, siehe [Gegenprobe](#gegenprobe-über-die-absprunggeschwindigkeit-01122026).
 
 **Ablauf im Detektor:**
 
@@ -120,7 +120,7 @@ Die erste Aufnahme (ohne Video) liefert weiterhin genau die 3 Sprünge des Sprun
 
 **`flightOffset` bleibt bei 0.** Ein Offset von etwa 35 ms würde den MAE auf denselben Daten auf etwa 30 ms senken. Das wäre aber an derselben einen Person gefittet und ausgewertet. Erst fitten, wenn Sprünge mehrerer Personen mit einheitlicher Technik vorliegen (Plan unter Evaluationsplan).
 
-**Verworfen:** Impuls-Methode (`h = v²/2g`) als zweite Schätzung. Die Abdruckphase ist bei ±2 g abgeschnitten (Maximum in den Aufnahmen 19,62 m/s²), die Geschwindigkeit wäre systematisch zu klein. Wieder prüfen, falls die IMU mit größerem Messbereich konfiguriert werden kann.
+**Verworfen (Stand 15.11.):** Impuls-Methode (`h = v²/2g`) als zweite Schätzung. Die Abdruckphase ist bei ±2 g abgeschnitten (Maximum in den Aufnahmen 19,62 m/s²), die Geschwindigkeit wäre systematisch zu klein. Seit 01.12.2026 umgesetzt, nachdem die IMU auf ±8 g umgestellt wurde.
 
 Werte, abgelesene Frames und Formeln liegen in einer Excel-Datei außerhalb des Repos (enthält Dateinamen der Videos). Die Rohdaten bleiben lokal.
 
@@ -189,14 +189,63 @@ Ausgewertet wurden alle 30 Sprünge mit Video (Session 1, 2 und 4, eine Person),
 **Offen:**
 
 - Alles stammt von einer Person. Der Offset ist zwischen Sessions geprüft, nicht zwischen Personen. Neu fitten, sobald der Evaluationsplan mit mehreren Personen läuft.
-- Die y-Achse wird weiter bei ±2 g abgeschnitten (Session 4: 211 Samples bei −19,62 m/s²). Die Impuls-Methode bleibt deshalb blockiert.
+- Die y-Achse wird weiter bei ±2 g abgeschnitten (Session 4: 211 Samples bei −19,62 m/s²). Die Impuls-Methode bleibt deshalb blockiert. *Erledigt am 01.12.2026: Firmware auf ±8 g.*
 - Der Replay von Session 1 (13.11.) liefert mit dem aktuellen Stand keine Sprünge, mit und ohne Offset (Kalibrierung am Ende fehlt). Mit dem Offset hat das nichts zu tun, ist aber noch zu klären.
 
 **Export:** `algorithmVersion` ist jetzt `heuristic-2`. So lassen sich exportierte Flugzeiten mit Offset von älteren ohne Offset unterscheiden.
 
+## Gegenprobe über die Absprunggeschwindigkeit (01.12.2026)
+
+**Warum:** Die Flugzeit-Methode lässt sich austricksen. Wer in der Luft die Beine anzieht oder mit gebeugten Knien landet, ist länger in der Luft, ohne höher zu springen. In den Video-Sessions vom 13.11. waren das die größten Fehler (bis 15 cm). Die Absprunggeschwindigkeit hängt nur vom Abdruck ab, nicht davon, was danach passiert. Liegen beide Höhen weit auseinander, war die Technik nicht sauber.
+
+**Voraussetzung: ±8 g.** Beim Abdruck erreicht der Kopf 2–3 g. Mit ±2 g war fast jeder Abdruck abgeschnitten (Session 2: alle 9 Sprünge, Session 5: 4 von 5 Sprüngen mit Samples an der Grenze in der Sekunde vor dem Absprung). Am 01.12.2026 hat der Lehrstuhl die Firmware auf ±8 g umgestellt. Bestätigt ist das für **OpenEarable-CBE6** (Session 6: Spitzen bis 4,3 g, in Ruhe 10,17 m/s²); ob weitere Geräte der Gruppe umgestellt sind, ist nicht festgehalten (`BMI160_ACCEL_RANGE_8G` plus beide Umrechnungsfaktoren in `BMX160.cpp` und `sensor_transport.c`). Ältere Aufnahmen sind deshalb für diese Methode nicht auswertbar.
+
+**Ablauf im Detektor** (`_JumpDetector._track` und `_takeoffSpeed`):
+
+1. **Nullpunkt:** die letzte ruhige Phase vor dem Sprung. Ruhig heißt: vertikale Beschleunigung unter 0,5 m/s² und Gyro unter 0,5 rad/s für mindestens 0,2 s. Dort ist die Geschwindigkeit null. Der Mittelwert der vertikalen Beschleunigung in dieser Phase ist der Offset und wird danach abgezogen.
+2. **Integration:** Vertikale Beschleunigung (Projektion auf die per Gyro nachgeführte Lotrichtung, minus kalibrierte Schwerkraft) wird ab dem Nullpunkt aufintegriert (Trapezregel).
+3. **Gleiche Grundlage wie die Flugzeit:** Die Integration endet an der erkannten Freifall-Unterschreitung (Absprung). Ab dort gilt der Kopf als im freien Fall, die Geschwindigkeit `v` sagt also eine rohe Flugzeit von `2v/g` voraus. Davon wird wie bei der Flugzeit-Methode `jumpFlightOffset` (40 ms) abgezogen. Für die Geschwindigkeit heißt das: `v − g · 0,04 / 2`. Ein sauberer Sprung ergibt so mit beiden Methoden dieselbe Höhe.
+
+   *Korrigiert am 11.12.2026:* Vorher lief die Integration bis Absprung + 40 ms weiter. Das zieht im Freifall `g · 0,04` ab, also doppelt so viel. Die Absprung-Höhe lag dadurch für denselben Sprung rund 4 cm unter der Flugzeit-Höhe (synthetischer Sprung mit 0,53 s Flug: 25,0 statt 29,4 cm). Der synthetische Test war auf diesen Fehler abgestimmt und hat ihn deshalb nicht gefunden. Jetzt ist er physikalisch konsistent gebaut und verlangt, dass beide Höhen auf 1,5 cm übereinstimmen. Export seitdem `algorithmVersion: heuristic-4`.
+4. **Höhe:** `h = v² / 2g`.
+5. **Keine Schätzung**, wenn es keine ruhige Phase gibt, wenn diese mehr als 2,5 s vor dem Absprung liegt (Drift), oder wenn eine Achse vor dem Abheben die Messgrenze erreicht (≥ 98 % von 8 g).
+
+**Abgleich:** Abweichung = Flugzeit-Höhe − Absprung-Höhe. Toleriert werden 5 cm oder 30 % der Absprung-Höhe, je nachdem, was größer ist. Liegt die Flugzeit-Höhe darüber, zeigt die App „Flight … too long · legs tucked?“, darunter „Flight … too short · early landing?“. Die Toleranz ist ein Platzhalter. Sie wird an der ersten Video-Session mit ±8 g festgelegt.
+
+**Welche Höhe angezeigt wird:** weiterhin die Flugzeit-Höhe. Nur sie ist gegen Video geprüft (MAE 2,2 cm, 1 Person). Die Absprung-Höhe hat noch keine Referenz. Wenn sie sich im Video-Vergleich als mindestens gleich gut erweist, kann sie bei auffälligen Sprüngen den Wert ersetzen.
+
+**Export:** `algorithmVersion: heuristic-3`. Jeder Sprung im JSON-Export enthält zusätzlich `takeoffSpeed` (m/s), `takeoffHeightCm` und `consistent`. Der Replay (`tool/replay_activity_trace.dart`) gibt dieselben Felder aus.
+
+**Prüfung:**
+
+- Synthetische Tests (`activity_engine_test.dart`, Gruppe „take-off speed cross-check“): Countermovement-Sprung mit bekannter Absprunggeschwindigkeit wird auf 0,08 m/s getroffen. Längere Flugzeit bei gleichem Abdruck wird markiert. Ein abgeschnittener Abdruck und fehlende Ruhephase liefern keine Geschwindigkeit, die Flugzeit-Höhe bleibt.
+- Replay der alten ±2-g-Aufnahmen (1 Person, Session 2, 4, 5): Ruhephase gefunden bei 5 von 9, 5 von 13 bzw. 5 von 6 Sprüngen. Session 4 war eine schnelle Sprungfolge ohne Pausen. Die Absprung-Höhe liegt dort meist deutlich unter der Flugzeit-Höhe, wie es bei abgeschnittenem Abdruck zu erwarten ist. Der einzige fast unbeschnittene Abdruck (Session 5, Sprung 1, ein Sample an der Grenze) liefert 16,3 cm gegenüber 18,1 cm aus der Flugzeit. Das ist ein Plausibilitätscheck, keine Genauigkeitsaussage.
+- Die Ruhe-Grenzen stammen aus denselben Aufnahmen (lokales Skript `quiet_check.py`): Mit den strengeren Grenzen 0,35 m/s², 0,3 rad/s und 0,25 s gab es in Session 4 nur vor 2 von 14 Freifallphasen eine Ruhephase.
+
+### Erste Session mit ±8 g (09.12.2026)
+
+**Aufbau:** 1 Person (JP), OpenEarable-CBE6 mit ±8 g, 100 Hz (größte Lücke 50 ms), App-Stand `2103def`, Sprung-Test mit 7 Sprüngen in 36 s. **Keine Referenzmessung**, Technik nicht festgelegt („grobe Session“).
+
+**Befund:**
+
+- Der Messbereich passt: Abdruck-Spitzen 3,3–3,6 g, maximal 4,3 g, kein Sample an der Grenze. Ruhe 10,17 m/s², wie in den älteren Aufnahmen (die IMU misst etwa 3,6 % zu hoch, die Kalibrierung gleicht das aus).
+- Flugzeit-Höhen 7–19 cm, alle 7 Sprünge erkannt.
+- Eine Ruhephase gab es nur vor 3 von 7 Sprüngen.
+- Mit der korrigierten Formel (Replay): Sprung 6 passt (Flugzeit 19,0 cm, Absprung 20,5 cm). Sprung 2 (13,4 gegenüber 1,8 cm) und Sprung 7 (10,9 gegenüber 5,0 cm) werden markiert. Ob dort die Beine angezogen waren, ist nicht bekannt.
+- In den Rohdaten von Sprung 2 bleibt |a| nach dem letzten kräftigen Abdruck noch etwa 0,25 s bei 0,3–0,5 g, bevor die Freifall-Schwelle erreicht wird. Das ist die Pendelphase, die schon am 15.11. auffiel. Der Kopf ist in dieser Zeit nicht im freien Fall, die Integration verliert dort Geschwindigkeit. Vermutlich ist das der Hauptgrund für die zu kleinen Absprung-Höhen. Ohne Video ist das aber nicht belegt.
+
+Lokale Auswertung: `takeoff_check.py` (Rohdaten bleiben lokal).
+
+**Offen:**
+
+- Erste Session mit ±8 g und 240-fps-Video, vor jedem Sprung etwa 1 s still stehen: Genauigkeit der Absprung-Höhe, Toleranz festlegen, ein paar Sprünge absichtlich mit angezogenen Beinen.
+- Die Kopfgeschwindigkeit ist nicht die Schwerpunktgeschwindigkeit. Streckt sich der Rumpf beim Abdruck stärker als die Beine, ist sie größer. Ob das systematisch ist, zeigt erst der Video-Vergleich.
+- Schritte und Wiederholungen behandeln Werte über 19,4 m/s² weiter als harten Stoß (alte 2-g-Grenze), damit sich ihr Verhalten nicht ändert. Ob die Grenze mit ±8 g fallen kann, z. B. für Laufschritte, ist ungeprüft.
+- Die App dekodiert das kompakte IMU-Format seit 01.12.2026 mit dem 8-g-Faktor. Dafür liegt `open_earable_flutter` 2.5.0 gepatcht unter [`open_wearable/third_party/`](../../open_wearable/third_party/open_earable_flutter/README.md). Ein Earable mit Standard-Firmware (±2 g) liefert damit viermal zu große Werte, der Tracker meldet dann „IMU range mismatch · check firmware“. Am Gerät noch nicht nachgetestet.
+
 ## Verworfene Alternativen
 
-- **Abhebegeschwindigkeit integrieren** (`h = v²/2g`): Die vertikale Beschleunigung wird während des Abdrucks aufintegriert. Das braucht eine saubere Lage- und Gravitationsschätzung, und gerade die Abdruckphase wird bei ±2 g abgeschnitten, was die Geschwindigkeit systematisch unterschätzt. Als zweite Schätzung für die Evaluation weiter interessant.
+- **Abhebegeschwindigkeit integrieren** (`h = v²/2g`) als Ersatz für die Flugzeit: Seit 01.12.2026 als Gegenprobe umgesetzt (siehe oben), aber noch nicht als Hauptwert, weil die Referenz fehlt.
 - **Doppelte Integration der Kopfbewegung:** Driftet schnell, und die Kopfhöhe ist nicht die Schwerpunkthöhe, weil Rumpf und Knie mitarbeiten.
 - **ML-Regressor:** Ohne Datensatz nicht trainierbar. Erst sinnvoll, wenn die Flugzeit-Methode einen systematischen Restfehler zeigt.
 
@@ -204,7 +253,7 @@ Ausgewertet wurden alle 30 Sprünge mit Video (Session 1, 2 und 4, eine Person),
 
 - Landet jemand mit stark gebeugten Knien, wird die Flugzeit länger und die Höhe überschätzt. Das ist eine Eigenschaft der Methode, nicht des Sensors.
 - Die Schwellen sind an einer einzigen Hardware-Aufnahme (1 Person) und synthetischen Signalen geprüft.
-- Der tatsächliche Messbereich der OE2-IMU ist noch nicht überprüft. Die ±2 g stammen aus dem Prototyp.
+- Messbereich: bis 30.11.2026 ±2 g (Firmware-Standard), seit 01.12.2026 ±8 g auf umgestellten Earables (bestätigt: OpenEarable-CBE6). Ein Earable mit Standard-Firmware liefert in der angepassten App falsche Werte und kalibriert nicht.
 - Referenz bisher nur Video von einer Person (30 Sprünge). Dort ist die Flugzeit am Ohr systematisch etwa 40 ms zu lang, das korrigiert `jumpFlightOffset`. Ob das für andere Personen gilt, ist offen.
 
 ## Evaluationsplan

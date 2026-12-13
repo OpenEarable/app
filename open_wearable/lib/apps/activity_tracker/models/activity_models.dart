@@ -39,26 +39,77 @@ class MotionSample {
 }
 
 /// Flight-time estimate. A null height explicitly marks an unusable attempt.
+///
+/// [takeoffSpeed] is a second, independent estimate from the push-off. The
+/// flight-time height stays the reported value because only it has been
+/// checked against video; the take-off height cross-checks the technique.
 class JumpAttempt {
   const JumpAttempt({
     required this.at,
     required this.flightSeconds,
     this.heightCm,
+    this.takeoffSpeed,
     this.reason,
   });
   final double at, flightSeconds;
   final double? heightCm;
+
+  /// Vertical take-off speed in m/s, matched to the reported flight time so
+  /// that a clean jump gives the same height both ways; null if not measured.
+  final double? takeoffSpeed;
   final String? reason;
+
+  /// Allowed gap between both heights: [toleranceCm] or [toleranceShare] of
+  /// the take-off height, whichever is larger. Placeholders until the first
+  /// ±8 g video session; tucked legs added 10–15 cm in the ±2 g sessions.
+  static const toleranceCm = 5.0, toleranceShare = 0.3;
+
+  /// Height from the take-off speed, h = v² / 2g.
+  double? get takeoffHeightCm {
+    final v = takeoffSpeed;
+    return v == null || v <= 0 ? null : v * v / (2 * 9.80665) * 100;
+  }
+
+  /// Flight-time height minus take-off height. Positive: the flight lasted
+  /// longer than the push-off allows, e.g. tucked legs or bent-knee landing.
+  double? get heightGapCm => heightCm == null || takeoffHeightCm == null
+      ? null
+      : heightCm! - takeoffHeightCm!;
+
+  /// Whether both estimates agree; null when one of them is missing.
+  bool? get consistent {
+    final gap = heightGapCm;
+    if (gap == null) return null;
+    return gap.abs() <=
+        math.max(toleranceCm, takeoffHeightCm! * toleranceShare);
+  }
+
+  /// Short plain-language result of the cross-check for the UI.
+  String get crossCheck {
+    final gap = heightGapCm;
+    if (gap == null) return 'Take-off not measured';
+    final value = '${gap.abs().toStringAsFixed(0)} cm';
+    return consistent!
+        ? 'Take-off agrees · ${takeoffHeightCm!.toStringAsFixed(1)} cm'
+        : gap > 0
+            ? 'Flight $value too long · legs tucked?'
+            : 'Flight $value too short · early landing?';
+  }
+
   Map<String, dynamic> toJson() => {
         'at': at,
         'flightSeconds': flightSeconds,
         'heightCm': heightCm,
+        'takeoffSpeed': takeoffSpeed,
+        'takeoffHeightCm': takeoffHeightCm,
+        'consistent': consistent,
         'reason': reason,
       };
   factory JumpAttempt.fromJson(Map<String, dynamic> j) => JumpAttempt(
         at: (j['at'] as num).toDouble(),
         flightSeconds: (j['flightSeconds'] as num).toDouble(),
         heightCm: (j['heightCm'] as num?)?.toDouble(),
+        takeoffSpeed: (j['takeoffSpeed'] as num?)?.toDouble(),
         reason: j['reason'] as String?,
       );
 }

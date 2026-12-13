@@ -77,6 +77,30 @@ class _Replay {
     }
     still(1);
   }
+
+  /// Countermovement jump: 0.25 s dip at -4 m/s², 0.3 s push at [push]
+  /// m/s², [flightSamples] free-fall samples, landing. Take-off speed at the
+  /// free-fall crossing is about -1 + 0.3 * [push] m/s.
+  void countermovement({
+    int flightSamples = 53,
+    double push = 12,
+    bool quietStart = true,
+  }) {
+    if (quietStart) still(1);
+    for (var i = 0; i < 25; i++) {
+      sample(ActivityEngine.gravity - 4);
+    }
+    for (var i = 0; i < 30; i++) {
+      sample(ActivityEngine.gravity + push);
+    }
+    for (var i = 0; i < flightSamples; i++) {
+      sample(0.2);
+    }
+    for (var i = 0; i < 6; i++) {
+      sample(17);
+    }
+    still(1);
+  }
 }
 
 void main() {
@@ -171,6 +195,84 @@ void main() {
     slow.engine.select(ActivityKind.jumps);
     slow.jump(dt: 0.04);
     expect(slow.jumps.single.heightCm, isNull);
+  });
+  group('take-off speed cross-check', () {
+    // Speed at the crossing is 2.6 m/s, so a ballistic head flies
+    // 2 * 2.6 / g = 0.53 s: the default 53 flight samples. Both heights then
+    // use the same 40 ms offset, which takes g * 0.04 / 2 off the speed.
+    const toeOffSpeed = 2.6 - ActivityEngine.gravity * 0.02;
+    final toeOffHeight =
+        toeOffSpeed * toeOffSpeed / (2 * ActivityEngine.gravity) * 100;
+
+    test('agrees with the flight time for a clean jump', () {
+      final r = _Replay()..still();
+      r.engine.select(ActivityKind.jumps);
+      r.countermovement();
+      final j = r.jumps.single;
+      expect(j.takeoffSpeed, closeTo(toeOffSpeed, 0.08));
+      expect(j.takeoffHeightCm, closeTo(toeOffHeight, 2));
+      expect(j.heightCm, closeTo(j.takeoffHeightCm!, 1.5));
+      expect(j.consistent, isTrue);
+      expect(j.crossCheck, startsWith('Take-off agrees'));
+    });
+
+    test('flags a flight longer than the push-off allows', () {
+      // Same push-off, 0.12 s more flight: tucked legs or bent-knee landing.
+      final r = _Replay()..still();
+      r.engine.select(ActivityKind.jumps);
+      r.countermovement(flightSamples: 65);
+      final j = r.jumps.single;
+      expect(j.takeoffHeightCm, closeTo(toeOffHeight, 2));
+      expect(j.heightGapCm, greaterThan(10));
+      expect(j.consistent, isFalse);
+      expect(j.crossCheck, contains('legs tucked'));
+      expect(j.heightCm, isNotNull, reason: 'flight height stays reported');
+    });
+
+    test('a saturated push-off gives no speed but keeps the height', () {
+      final r = _Replay()..still();
+      r.engine.select(ActivityKind.jumps);
+      r.countermovement(push: 70);
+      final j = r.jumps.single;
+      expect(j.takeoffSpeed, isNull);
+      expect(j.consistent, isNull);
+      expect(j.heightCm, isNotNull);
+      expect(j.crossCheck, 'Take-off not measured');
+    });
+
+    test('needs a quiet stance within 2.5 s before take-off', () {
+      final r = _Replay()..still();
+      r.engine.select(ActivityKind.jumps);
+      r.still(1); // Anchor, then 3 s of fidgeting push it out of range.
+      for (var i = 0; i < 300; i++) {
+        r.sample(ActivityEngine.gravity + (i.isEven ? 0.5 : -0.5));
+      }
+      r.countermovement(quietStart: false);
+      expect(r.jumps.single.takeoffSpeed, isNull);
+      expect(r.jumps.single.heightCm, isNotNull);
+    });
+
+    test('survives a JSON round trip', () {
+      const j = JumpAttempt(
+        at: 1,
+        flightSeconds: 0.45,
+        heightCm: 24.8,
+        takeoffSpeed: 2.2,
+      );
+      final copy = JumpAttempt.fromJson(j.toJson());
+      expect(copy.takeoffSpeed, 2.2);
+      expect(copy.consistent, j.consistent);
+    });
+  });
+  test('a still device at 4 g or 0.25 g reports an IMU range mismatch', () {
+    for (final factor in [4.0, 0.25]) {
+      final r = _Replay();
+      for (var i = 0; i < 100; i++) {
+        r.sample(ActivityEngine.gravity * factor);
+      }
+      expect(r.engine.calibrated, isFalse);
+      expect(r.engine.quality, 'IMU range mismatch · check firmware');
+    }
   });
   test('flight offset corrects the value, not which jumps get a height', () {
     // A flat hop (21.11.2026, ~1 cm on video) measures about 0.15 s at the

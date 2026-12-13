@@ -82,6 +82,11 @@ dependency_overrides:
       url: https://github.com/TobiasRoeddiger/universal_ble.git
       ref: 72313c03c281f1378d3ffb669a9e5525a7a93ad3
   file_picker: 13.1.0
+  # 2.5.0 from pub.dev with one change: the compact IMU format decodes the
+  # accelerometer at ±8 g, matching the group's firmware (01.12.2026). Only
+  # works with those earables. See third_party/open_earable_flutter.
+  open_earable_flutter:
+    path: third_party/open_earable_flutter
   # 0.9.1 backport of nordicsemi/Flutter-nRF-Connect-Device-Manager#188.
   mcumgr_flutter:
     git:

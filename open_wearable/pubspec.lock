@@ -572,10 +572,9 @@ packages:
   open_earable_flutter:
     dependency: "direct main"
     description:
-      name: open_earable_flutter
-      sha256: fdd50765770c82b4471d4f4b90a443364c1447a34deb60db1771f6b416d26b24
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/open_earable_flutter"
+      relative: true
+    source: path
     version: "2.5.0"
   open_earable_protocols:
     dependency: transitive

@@ -25,6 +25,15 @@ class ActivityEngine {
   /// on two sessions and testing on the third gave 38–45 ms and cut the
   /// flight-time MAE from 44 to 26 ms. Refit once several people are measured.
   static const jumpFlightOffset = 0.040;
+
+  /// Accelerometer range per axis. The group's OE2 firmware runs the BMI160
+  /// at ±8 g since 01.12.2026 (previously ±2 g).
+  static const accelRange = 8 * gravity;
+
+  /// Per-axis level that steps and repetitions treat as a hard impact. It was
+  /// the clipping level of the old ±2 g firmware, and those detectors were
+  /// tuned with it, so it stays until they are re-checked with ±8 g data.
+  static const hardImpact = 19.4;
   ActivityKind kind = ActivityKind.steps;
   bool calibrated = false;
   double calibrationProgress = 0;
@@ -129,8 +138,11 @@ class ActivityEngine {
     _lastTime = s.seconds;
     final magnitude = s.acceleration.length;
     final angularSpeed = s.gyroscope?.length ?? 0;
-    final clipped = [s.acceleration.x, s.acceleration.y, s.acceleration.z]
-        .any((v) => v.abs() >= 19.4); // OE2 compact IMU format is ±2 g.
+    final peak = [s.acceleration.x, s.acceleration.y, s.acceleration.z]
+        .map((v) => v.abs())
+        .reduce(math.max);
+    final clipped = peak >= hardImpact;
+    final saturated = peak >= accelRange * 0.98;
     if (!calibrated) {
       final still = (magnitude - gravity).abs() < 0.55 && angularSpeed < 0.18;
       if (!still || dt > 0.12) {
@@ -149,7 +161,15 @@ class ActivityEngine {
         _gravityMagnitude = mean.length;
         calibrated = true;
       }
-      quality = calibrated ? 'Signal ready' : 'Stand still briefly';
+      // A still device reading 4 g or 0.25 g means app and firmware disagree
+      // on the ±2/±8 g range; it would otherwise never calibrate silently.
+      final ratio = magnitude / gravity;
+      quality = calibrated
+          ? 'Signal ready'
+          : angularSpeed < 0.18 &&
+                  ((ratio - 4).abs() < 0.3 || (ratio - 0.25).abs() < 0.03)
+              ? 'IMU range mismatch · check firmware'
+              : 'Stand still briefly';
       return const ActivityUpdate();
     }
     // Complementary gravity direction: gyro propagation plus slow correction
@@ -166,11 +186,13 @@ class ActivityEngine {
       _smooth += dt / (0.055 + dt) * (vertical - _smooth);
     }
     movement = _smooth;
-    quality = clipped
-        ? 'Impact clipped'
-        : dt > 0.035
-            ? 'Low sample rate'
-            : 'Steady signal';
+    quality = saturated
+        ? 'Sensor range exceeded'
+        : clipped
+            ? 'Hard impact'
+            : dt > 0.035
+                ? 'Low sample rate'
+                : 'Steady signal';
     final jump = (kind == ActivityKind.steps || kind == ActivityKind.jumps)
         ? _jumps.add(
             s.seconds,
@@ -178,6 +200,8 @@ class ActivityEngine {
             angularSpeed,
             dt,
             gravity: _gravityMagnitude,
+            vertical: vertical,
+            saturated: saturated,
             // In jump mode the user announced jumps; only step tracking needs
             // a still stance first to keep running from looking like jumps.
             armed: kind == ActivityKind.jumps,
@@ -340,9 +364,31 @@ class _RepetitionDetector {
 /// Compared with 240 fps video (1 person, 17 jumps, 15.11.2026) this halved
 /// the flight-time error versus the previous last-crossing take-off. The
 /// remaining systematic error is removed by [ActivityEngine.jumpFlightOffset].
+///
+/// Independently, the take-off speed is the vertical acceleration integrated
+/// from the last quiet stance (speed zero) to the free-fall crossing. From
+/// there the head is taken as ballistic, so the speed predicts a raw flight
+/// of 2v/g. Both estimates get the same [ActivityEngine.jumpFlightOffset]:
+/// the reported speed is g * (2v/g - offset) / 2, i.e. g * offset / 2 less.
+/// It needs the push-off unsaturated, so only the ±8 g firmware works.
 class _JumpDetector {
   static const _freeFall = 3.5, _impact = 12.3;
   static const _armWindow = 2.0, _minFlight = 0.08, _landingWait = 0.12;
+
+  /// Quiet stance: |vertical| below [_quietLimit] m/s² and gyro below
+  /// [_quietGyro] rad/s for [_quietFor] s. Replaying ±2 g recordings
+  /// (1 person), this found a quiet stance before 10 of 15 jumps with a
+  /// pause and 5 of 13 in a fast series without pauses.
+  /// Integration starting earlier than [_maxIntegration] s before take-off
+  /// is dropped because offsets drift.
+  static const _quietLimit = 0.5, _quietGyro = 0.5, _quietFor = 0.2;
+  static const _maxIntegration = 2.5;
+  double _quietRun = 0, _quietSum = 0, _bias = 0, _anchor = 0;
+  int _quietCount = 0;
+  bool _anchored = false;
+
+  /// (time, bias-free vertical acceleration, saturated) since [_anchor].
+  final _trace = <(double, double, bool)>[];
 
   double _still = 0,
       _armedAt = -100,
@@ -358,6 +404,63 @@ class _JumpDetector {
     _still = 0;
     _armedAt = _push = _takeoff = _endFlight = _cooldown = -100;
     _airborne = _slow = false;
+    _quietRun = _quietSum = 0;
+    _quietCount = 0;
+    _anchored = false;
+    _trace.clear();
+  }
+
+  /// Keeps the integration window for the take-off speed up to date.
+  void _track(double t, double vertical, double gyro, double dt, bool sat) {
+    if (vertical.abs() < _quietLimit && gyro < _quietGyro) {
+      _quietRun += dt;
+      _quietSum += vertical;
+      _quietCount++;
+      if (_quietRun >= _quietFor) {
+        // Standing still: speed is zero here, and the mean is the offset.
+        _bias = _quietSum / _quietCount;
+        _anchor = t;
+        _anchored = true;
+        _trace.clear();
+        return;
+      }
+    } else {
+      _quietRun = _quietSum = 0;
+      _quietCount = 0;
+    }
+    if (!_anchored) return;
+    if (!_airborne && t - _anchor > _maxIntegration) {
+      _anchored = false;
+      _trace.clear();
+      return;
+    }
+    _trace.add((t, vertical - _bias, sat));
+  }
+
+  /// Take-off speed in m/s on the same footing as the reported flight time
+  /// (see class docs), or null without a usable window.
+  double? _takeoffSpeed() {
+    if (!_anchored) return null;
+    // Until 11.12.2026 this integrated on to crossing + offset, which
+    // subtracted g * offset instead of g * offset / 2 and made the take-off
+    // height about 4 cm lower than the flight height for the same jump.
+    const correction =
+        ActivityEngine.gravity * ActivityEngine.jumpFlightOffset / 2;
+    var v = 0.0, previousT = _anchor, previousA = 0.0;
+    for (final (t, a, sat) in _trace) {
+      if (sat) return null;
+      if (t >= _takeoff) {
+        final f = (_takeoff - previousT) / (t - previousT);
+        final atCrossing = previousA + (a - previousA) * f;
+        return v +
+            (previousA + atCrossing) / 2 * (_takeoff - previousT) -
+            correction;
+      }
+      v += (previousA + a) / 2 * (t - previousT);
+      previousT = t;
+      previousA = a;
+    }
+    return null;
   }
 
   /// Time between the previous and current sample at which the magnitude
@@ -376,7 +479,10 @@ class _JumpDetector {
     double dt, {
     double gravity = ActivityEngine.gravity,
     bool armed = false,
+    double vertical = 0,
+    bool saturated = false,
   }) {
+    _track(t, vertical, gyro, dt, saturated);
     final result = _add(t, magnitude, gyro, dt, gravity, armed);
     _previousTime = t;
     _previousMagnitude = magnitude;
@@ -441,6 +547,7 @@ class _JumpDetector {
       flightSeconds: flight,
       heightCm:
           valid ? ActivityEngine.gravity * flight * flight / 8 * 100 : null,
+      takeoffSpeed: _takeoffSpeed(),
       reason: valid
           ? null
           : _slow
