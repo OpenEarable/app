@@ -11,7 +11,6 @@ import 'package:open_wearable/models/wearable_display_group.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/common/no_devices_prompt.dart';
 import 'package:open_wearable/widgets/connector_activity_indicator.dart';
-import 'package:open_wearable/widgets/devices/connect_devices_page.dart';
 import 'package:open_wearable/widgets/devices/device_detail/audio_mode_widget.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_page.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_dialog.dart';
@@ -186,23 +185,20 @@ class _DevicesPageState extends State<DevicesPage> {
         }
 
         return GridView.builder(
+          padding: SensorPageSpacing.pagePaddingWithBottomInset(context),
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 500,
             childAspectRatio: 3,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
+            crossAxisSpacing: SensorPageSpacing.gridGap,
+            mainAxisSpacing: SensorPageSpacing.gridGap,
           ),
           itemCount: groups.length + 1,
           itemBuilder: (context, index) {
             if (index == groups.length) {
               return GestureDetector(
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const ConnectDevicesPage(),
-                  );
-                },
+                onTap: () => context.push('/connect-devices'),
                 child: Card(
+                  margin: EdgeInsets.zero,
                   color: Theme.of(context)
                       .colorScheme
                       .primaryContainer

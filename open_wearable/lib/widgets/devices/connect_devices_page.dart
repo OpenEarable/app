@@ -18,6 +18,7 @@ import 'package:open_wearable/view_models/sensor_recorder_provider.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/devices/devices_page.dart';
 import 'package:open_wearable/widgets/recording_activity_indicator.dart';
+import 'package:open_wearable/widgets/sensors/sensor_page_spacing.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/logger.dart';
@@ -183,12 +184,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            12,
-            10,
-            12,
-            16 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: SensorPageSpacing.pagePaddingWithBottomInset(context),
           children: [
             if (!_hasBlePermissions)
               Card(
