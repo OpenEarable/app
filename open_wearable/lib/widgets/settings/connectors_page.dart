@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/foundation.dart';
@@ -305,9 +306,36 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
         path != applied.path;
   }
 
+  /// Routes Mac clicks through Flutter while keeping the native switch.
+  Widget _buildEnableSwitch(BuildContext context) {
+    final onChanged = _isSaving ? null : _setEnabled;
+    final nextValue = !_enabled;
+    final toggle = AppSwitch(
+      semanticLabel: 'Enable external connector',
+      value: _enabled,
+      onChanged: onChanged,
+    );
+    if (Theme.of(context).platform != TargetPlatform.macOS) return toggle;
+
+    // AppKit can hit FlutterView instead of this embedded switch in the form.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onChanged == null ? null : () => onChanged(nextValue),
+      child: IgnorePointer(child: toggle),
+    );
+  }
+
+  /// Updates the draft setting for Save & Apply.
+  void _setEnabled(bool value) {
+    setState(() {
+      _enabled = value;
+      _validationMessage = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text(ConnectorBranding.pluralLabel),
       ),
@@ -425,17 +453,7 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Switch.adaptive(
-                  value: _enabled,
-                  onChanged: _isSaving
-                      ? null
-                      : (value) {
-                          setState(() {
-                            _enabled = value;
-                            _validationMessage = null;
-                          });
-                        },
-                ),
+                _buildEnableSwitch(context),
               ],
             ),
             Align(
