@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:provider/provider.dart';
@@ -19,13 +20,14 @@ class LabelGroupsPage extends StatelessWidget {
     final groups = provider.labelGroups;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Label Groups'),
         actions: [
-          IconButton(
-            tooltip: 'Create',
-            icon: const Icon(Icons.add),
+          AppToolbarButton(
+            label: 'Create',
+            symbol: 'plus',
+            icon: Icons.add,
             onPressed: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute(

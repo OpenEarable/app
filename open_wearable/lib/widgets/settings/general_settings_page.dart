@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_wearable/models/auto_connect_preferences.dart';
 import 'package:open_wearable/models/app_shutdown_settings.dart';
@@ -136,9 +137,10 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('General settings'),
+        transitionBetweenRoutes: true,
       ),
       body: ValueListenableBuilder<bool>(
         valueListenable:
@@ -174,7 +176,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                               ),
                               _buildSettingGroup(
                                 [
-                                  SwitchListTile.adaptive(
+                                  AppSwitchListTile(
                                     value: autoConnectEnabled,
                                     onChanged: _isSaving
                                         ? null
@@ -200,7 +202,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                               ),
                               _buildSettingGroup(
                                 [
-                                  SwitchListTile.adaptive(
+                                  AppSwitchListTile(
                                     value: keepAppInForeground,
                                     onChanged: _isSaving
                                         ? null
@@ -226,7 +228,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                               ),
                               _buildSettingGroup(
                                 [
-                                  SwitchListTile.adaptive(
+                                  AppSwitchListTile(
                                     value: shutOffOnCloseEnabled,
                                     onChanged: _isSaving
                                         ? null
@@ -252,7 +254,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                               ),
                               _buildSettingGroup(
                                 [
-                                  SwitchListTile.adaptive(
+                                  AppSwitchListTile(
                                     value: disableLiveGraphsEnabled,
                                     onChanged: _isSaving
                                         ? null
@@ -267,7 +269,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                                       'Stop live chart updates in the Sensors › Live Data views',
                                     ),
                                   ),
-                                  SwitchListTile.adaptive(
+                                  AppSwitchListTile(
                                     value: hideLiveGraphsWithoutDataEnabled,
                                     onChanged: _isSaving
                                         ? null
@@ -287,7 +289,7 @@ class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
                                     valueListenable: AppShutdownSettings
                                         .showSamplingRatesListenable,
                                     builder: (context, showSamplingRates, _) =>
-                                        SwitchListTile.adaptive(
+                                        AppSwitchListTile(
                                       value: showSamplingRates,
                                       onChanged: _isSaving
                                           ? null

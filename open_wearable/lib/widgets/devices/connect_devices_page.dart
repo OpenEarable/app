@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/models/permissions_helper.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -149,23 +151,28 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
             .toList()
         : allAvailableDevices;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Connect Devices'),
         actions: [
           const AppBarRecordingIndicator(),
-          IconButton(
-            icon: _scanSnapshot.isScanning
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                  )
-                : const Icon(Icons.bluetooth_searching),
-            onPressed: _scanSnapshot.isScanning
-                ? null
-                : () => _startScanningIfAllowed(clearPrevious: true),
-          ),
+          if (_scanSnapshot.isScanning)
+            const SizedBox(
+              width: 44,
+              child: Center(
+                child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                ),
+              ),
+            )
+          else
+            AppToolbarButton(
+              label: 'Scan for devices',
+              icon: Icons.bluetooth_searching,
+              onPressed: () => _startScanningIfAllowed(clearPrevious: true),
+            ),
         ],
       ),
       body: RefreshIndicator.adaptive(
@@ -463,7 +470,8 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
         const SizedBox(width: 2),
         Transform.scale(
           scale: 0.75,
-          child: Switch.adaptive(
+          child: AppSwitch(
+            semanticLabel: 'Show only OpenEarable devices',
             value: _showOnlyOpenEarableDevices,
             onChanged: (value) {
               setState(() {

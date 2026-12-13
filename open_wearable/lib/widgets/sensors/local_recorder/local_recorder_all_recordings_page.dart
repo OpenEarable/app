@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_file_actions.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_models.dart';
@@ -200,7 +201,7 @@ class _LocalRecorderAllRecordingsPageState
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: Text(
           _selectionMode && _selectedFolderPaths.isNotEmpty
@@ -209,21 +210,25 @@ class _LocalRecorderAllRecordingsPageState
         ),
         actions: [
           if (_selectionMode && _selectedFolderPaths.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.ios_share),
+            AppToolbarButton(
+              label: 'Share selected recordings',
+              symbol: 'square.and.arrow.up',
+              icon: Icons.ios_share,
               onPressed: _isBusy ? null : _shareSelectedFolders,
             ),
           if (_selectionMode && _selectedFolderPaths.isNotEmpty)
-            IconButton(
-              icon: Icon(
-                Icons.delete_outline,
-                color: colorScheme.error,
-              ),
+            AppToolbarButton(
+              label: 'Delete selected recordings',
+              symbol: 'trash',
+              icon: Icons.delete_outline,
+              color: colorScheme.error,
               onPressed: _isBusy ? null : _deleteSelectedFolders,
             ),
           if (_selectionMode)
-            IconButton(
-              icon: const Icon(Icons.close),
+            AppToolbarButton(
+              label: 'Cancel selection',
+              symbol: 'xmark',
+              icon: Icons.close,
               onPressed: _isBusy
                   ? null
                   : () => setState(() {
@@ -232,16 +237,20 @@ class _LocalRecorderAllRecordingsPageState
                       }),
             ),
           if (!_selectionMode)
-            IconButton(
-              icon: const Icon(Icons.checklist),
+            AppToolbarButton(
+              label: 'Select recordings',
+              symbol: 'checklist',
+              icon: Icons.checklist,
               onPressed: _isBusy
                   ? null
                   : () => setState(() {
                         _isSelectionMode = true;
                       }),
             ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
+          AppToolbarButton(
+            label: 'Refresh recordings',
+            symbol: 'arrow.clockwise',
+            icon: Icons.refresh,
             onPressed: _isBusy ? null : _loadRecordings,
           ),
         ],
@@ -252,7 +261,9 @@ class _LocalRecorderAllRecordingsPageState
               onRefresh: _loadRecordings,
               child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: SensorPageSpacing.pageListPadding,
+                padding: SensorPageSpacing.pageListPadding.add(
+                  EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+                ),
                 itemCount: _recordings.length,
                 itemBuilder: (context, index) {
                   final folder = _recordings[index];

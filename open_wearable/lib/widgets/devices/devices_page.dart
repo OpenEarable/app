@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:open_wearable/widgets/common/app_window_title_bar.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -45,38 +48,37 @@ class _DevicesPageState extends State<DevicesPage> {
       builder: (context, wearablesProvider, child) {
         return LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth < 600) {
-              return _buildSmallScreenLayout(context, wearablesProvider);
-            } else {
-              return _buildLargeScreenLayout(context, wearablesProvider);
+            final compact = constraints.maxWidth < 600;
+            final content = compact
+                ? _buildSmallScreenContent(context, wearablesProvider)
+                : _buildLargeScreenLayout(context, wearablesProvider);
+            if (!compact &&
+                AppWindowSectionNavigation.maybeItemOf(context) == null) {
+              return content;
             }
+            return AppScrollingScaffold(
+              appBar: _navigationBar(context),
+              body: content,
+            );
           },
         );
       },
     );
   }
 
-  Widget _buildSmallScreenLayout(
-    BuildContext context,
-    WearablesProvider wearablesProvider,
-  ) {
-    return Scaffold(
-      appBar: AppNavigationBar(
-        title: Text("Devices"),
+  /// Keeps the connection command available in the Mac toolbar and mobile header.
+  AppNavigationBar _navigationBar(BuildContext context) => AppNavigationBar(
+        title: const Text('Devices'),
         actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          IconButton(
-            icon: Icon(Icons.bluetooth),
-            onPressed: () {
-              context.push('/connect-devices');
-            },
+          AppToolbarButton(
+            label: 'Connect devices',
+            icon: Icons.bluetooth,
+            onPressed: () => context.push('/connect-devices'),
           ),
         ],
-      ),
-      body: _buildSmallScreenContent(context, wearablesProvider),
-    );
-  }
+      );
 
   Widget _buildSmallScreenContent(
     BuildContext context,
@@ -513,7 +515,8 @@ class DeviceRow extends StatelessWidget {
                 ),
               ),
             ),
-            Switch.adaptive(
+            AppSwitch(
+              semanticLabel: 'Combine stereo pair',
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               value: combined,
               onChanged: enabled

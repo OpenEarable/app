@@ -29,13 +29,13 @@ class SensorValueCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (AppShutdownSettings.disableLiveDataGraphs) {
-          context.push('/settings/general');
+          context.push('/sensors/general-settings');
           return;
         }
 
         final provider = context.read<SensorDataProvider>();
         context.push(
-          '/view',
+          '/sensors/live-data',
           extra: ChangeNotifierProvider.value(
             value: provider,
             child: SensorValueDetail(sensor: sensor, wearable: wearable),
@@ -94,7 +94,8 @@ class SensorValueCard extends StatelessWidget {
                                   settings: settings,
                                   onDisabledTap: settings.liveUpdatesEnabled
                                       ? null
-                                      : () => context.push('/settings/general'),
+                                      : () => context
+                                          .push('/sensors/general-settings'),
                                 )
                               : LiveDataGraphHiddenPlaceholder(
                                   icon: Icons.sensors_off_outlined,
@@ -102,7 +103,7 @@ class SensorValueCard extends StatelessWidget {
                                   subtitle:
                                       'Graph hidden when no data is received. Tap to open General settings',
                                   onTap: () =>
-                                      context.push('/settings/general'),
+                                      context.push('/sensors/general-settings'),
                                 ),
                         );
                       },

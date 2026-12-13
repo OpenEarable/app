@@ -31,7 +31,7 @@ class ConnectorActivityIndicator extends StatelessWidget {
       return;
     }
 
-    rootNavigatorKey.currentContext?.push('/settings/connectors');
+    rootNavigatorKey.currentContext?.push('/connectors');
   }
 
   @override

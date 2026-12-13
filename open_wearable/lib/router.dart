@@ -1,20 +1,28 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNTabBarRouteObserver;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/app_upgrade_registry.dart';
+import 'package:open_wearable/apps/widgets/apps_page.dart';
 import 'package:open_wearable/widgets/devices/connect_devices_page.dart';
+import 'package:open_wearable/widgets/devices/devices_page.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_page.dart';
 import 'package:open_wearable/widgets/fota/firmware_update.dart';
 import 'package:open_wearable/widgets/fota/fota_slots_page.dart';
 import 'package:open_wearable/widgets/fota/fota_warning_page.dart';
 import 'package:open_wearable/widgets/home_page.dart';
+import 'package:open_wearable/widgets/home_page_overview.dart';
+import 'package:open_wearable/widgets/logging/log_file_detail_screen.dart';
 import 'package:open_wearable/widgets/logging/log_files_screen.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_all_recordings_page.dart';
+import 'package:open_wearable/widgets/sensors/sensor_page.dart';
 import 'package:open_wearable/widgets/settings/connectors_page.dart';
 import 'package:open_wearable/widgets/settings/general_settings_page.dart';
+import 'package:open_wearable/widgets/settings/settings_page.dart';
 import 'package:open_wearable/widgets/startup/startup_loading_page.dart';
 import 'package:open_wearable/widgets/updates/app_upgrade_history_page.dart';
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:open_wearable/widgets/updates/app_upgrade_page.dart';
 
@@ -60,6 +68,10 @@ void _showUnsupportedFotaDialog() {
   });
 }
 
+const _homeLocations = ['/', '/devices', '/sensors', '/apps', '/settings'];
+final _sensorPageController = SensorPageController();
+
+/// Resolves links from releases that selected a home section by query string.
 int _parseHomeSectionIndex(String? tabParam) {
   if (tabParam == null || tabParam.isEmpty) {
     return 0;
@@ -88,6 +100,7 @@ int _parseHomeSectionIndex(String? tabParam) {
 /// Router configuration for the app
 final GoRouter router = GoRouter(
   navigatorKey: rootNavigatorKey,
+  observers: [CNTabBarRouteObserver()],
   initialLocation: '/startup',
   routes: [
     GoRoute(
@@ -97,18 +110,145 @@ final GoRouter router = GoRouter(
         onReady: startupRouteReadyCallback,
       ),
     ),
-    GoRoute(
-      path: '/',
-      name: 'home',
-      builder: (context, state) {
-        final initialSection = _parseHomeSectionIndex(
-          state.uri.queryParameters['tab'],
-        );
-        return HeroMode(
-          enabled: false,
-          child: HomePage(initialSectionIndex: initialSection),
-        );
-      },
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          HomePage(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/',
+              name: 'home',
+              redirect: (_, state) {
+                final section = _parseHomeSectionIndex(
+                  state.uri.queryParameters['tab'],
+                );
+                return section == 0 ? null : _homeLocations[section];
+              },
+              builder: (context, state) {
+                final shell = StatefulNavigationShell.of(context);
+                return OverviewPage(
+                  onDeviceSectionRequested: () => shell.goBranch(1),
+                  onConnectRequested: () => context.push('/connect-devices'),
+                  onSensorTabRequested: (index) {
+                    _sensorPageController.openTab(index);
+                    shell.goBranch(2, initialLocation: true);
+                  },
+                );
+              },
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/devices',
+              builder: (_, __) => const DevicesPage(),
+              routes: [
+                GoRoute(
+                  path: 'detail',
+                  name: 'device-detail',
+                  redirect: (_, state) =>
+                      state.extra is Wearable ? null : '/devices',
+                  builder: (_, state) =>
+                      DeviceDetailPage(device: state.extra as Wearable),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/sensors',
+              builder: (_, __) => SensorPage(controller: _sensorPageController),
+              routes: [
+                GoRoute(
+                  path: 'recordings',
+                  name: 'recordings',
+                  builder: (_, state) => LocalRecorderAllRecordingsPage(
+                    isRecording: state.extra == true,
+                  ),
+                ),
+                GoRoute(
+                  path: 'live-data',
+                  redirect: (_, state) =>
+                      state.extra is Widget ? null : '/sensors',
+                  builder: (_, state) => state.extra as Widget,
+                ),
+                GoRoute(
+                  path: 'general-settings',
+                  builder: (_, __) => const GeneralSettingsPage(),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/apps', builder: (_, __) => const AppsPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/settings',
+              builder: (context, state) => SettingsPage(
+                onLogsRequested: () => context.push('/settings/log-files'),
+                onConnectRequested: () => context.push('/connect-devices'),
+                onGeneralSettingsRequested: () =>
+                    context.push('/settings/general'),
+                onConnectorsRequested: () =>
+                    context.push('/settings/connectors'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'log-files',
+                  name: 'log-files',
+                  builder: (_, __) => const LogFilesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'detail',
+                      redirect: (_, state) =>
+                          state.extra is File ? null : '/settings/log-files',
+                      builder: (_, state) =>
+                          LogFileDetailScreen(file: state.extra as File),
+                    ),
+                  ],
+                ),
+                GoRoute(
+                  path: 'general',
+                  name: 'settings/general',
+                  builder: (_, __) => const GeneralSettingsPage(),
+                ),
+                GoRoute(
+                  path: 'connectors',
+                  name: 'settings/connectors',
+                  redirect: (_, __) => kIsWeb ? '/settings/general' : null,
+                  builder: (_, __) => const ConnectorsPage(),
+                ),
+                GoRoute(
+                  path: 'about',
+                  builder: (_, __) => const AboutPage(),
+                ),
+                GoRoute(
+                  path: 'whats-new',
+                  name: 'whats-new',
+                  builder: (_, state) {
+                    final version = state.uri.queryParameters['version'];
+                    final highlight = version == null
+                        ? null
+                        : AppUpgradeRegistry.forVersion(version);
+                    return highlight == null
+                        ? const AppUpgradeHistoryPage()
+                        : AppUpgradePage(highlight: highlight);
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       path: '/connect-devices',
@@ -117,54 +257,16 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/device-detail',
-      name: 'device-detail',
-      builder: (context, state) {
-        if (state.extra == null || state.extra is! Wearable) {
-          // Fallback to home if device is not provided
-          return const HomePage();
-        }
-        final device = state.extra as Wearable;
-        return DeviceDetailPage(device: device);
-      },
+      redirect: (_, state) => state.extra is Wearable ? null : '/devices',
+      builder: (_, state) =>
+          DeviceDetailPage(device: state.extra as Wearable),
     ),
-    GoRoute(
-      path: '/log-files',
-      name: 'log-files',
-      builder: (context, state) => const LogFilesScreen(),
-    ),
-    GoRoute(
-      path: '/recordings',
-      name: 'recordings',
-      builder: (context, state) {
-        final isRecording = state.extra is bool ? state.extra as bool : false;
-        return LocalRecorderAllRecordingsPage(isRecording: isRecording);
-      },
-    ),
-    GoRoute(
-      path: '/settings/general',
-      name: 'settings/general',
-      builder: (context, state) => const GeneralSettingsPage(),
-    ),
-    GoRoute(
-      path: '/settings/connectors',
-      name: 'settings/connectors',
-      redirect: (_, __) => kIsWeb ? '/settings/general' : null,
-      builder: (context, state) => const ConnectorsPage(),
-    ),
+    GoRoute(path: '/log-files', redirect: (_, __) => '/settings/log-files'),
+    GoRoute(path: '/recordings', redirect: (_, __) => '/sensors/recordings'),
     GoRoute(
       path: '/whats-new',
-      name: 'whats-new',
-      builder: (context, state) {
-        final String? version = state.uri.queryParameters['version'];
-        if (version == null || version.isEmpty) {
-          return const AppUpgradeHistoryPage();
-        }
-        final highlight = AppUpgradeRegistry.forVersion(version);
-        if (highlight == null) {
-          return const AppUpgradeHistoryPage();
-        }
-        return AppUpgradePage(highlight: highlight);
-      },
+      redirect: (_, state) =>
+          state.uri.replace(path: '/settings/whats-new').toString(),
     ),
     GoRoute(
       path: '/settings/app-close',
@@ -172,8 +274,8 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: '/connectors',
-      redirect: (_, __) =>
-          kIsWeb ? '/settings/general' : '/settings/connectors',
+      redirect: (_, __) => kIsWeb ? '/settings/general' : null,
+      builder: (_, __) => const ConnectorsPage(),
     ),
     GoRoute(
       path: '/fota',
@@ -220,25 +322,14 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/fota/slots',
       name: 'fota/slots',
-      builder: (context, state) {
-        final device = state.extra;
-        if (device is! Wearable) {
-          return const HomePage();
-        }
-
-        return FotaSlotsPage(device: device);
-      },
+      redirect: (_, state) => state.extra is Wearable ? null : '/devices',
+      builder: (_, state) => FotaSlotsPage(device: state.extra as Wearable),
     ),
     GoRoute(
       path: '/view',
       name: 'view',
-      builder: (context, state) {
-        final extra = state.extra;
-        if (extra is Widget) {
-          return extra;
-        }
-        return const HomePage();
-      },
+      redirect: (_, state) => state.extra is Widget ? null : '/',
+      builder: (_, state) => state.extra as Widget,
     ),
   ],
 );

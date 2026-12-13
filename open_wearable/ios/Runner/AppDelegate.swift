@@ -31,6 +31,12 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
     let messenger = engineBridge.applicationRegistrar.messenger()
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SystemBackButton") {
+      registrar.register(
+        SystemBackButtonFactory(messenger: messenger),
+        withId: SystemBackButtonFactory.viewType
+      )
+    }
     let openFolderChannel = FlutterMethodChannel(name: "edu.teco.open_folder", binaryMessenger: messenger)
     let systemSettingsChannel = FlutterMethodChannel(name: "edu.kit.teco.openWearable/system_settings", binaryMessenger: messenger)
     lifecycleChannel = FlutterMethodChannel(name: "edu.kit.teco.openWearable/lifecycle", binaryMessenger: messenger)
@@ -87,5 +93,54 @@ import UIKit
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+}
+
+/// Hosts the system-generated back item without giving UIKit ownership of Flutter routes.
+private final class SystemBackButtonFactory: NSObject, FlutterPlatformViewFactory {
+  static let viewType = "open_wearable/system_back_button"
+  private let messenger: FlutterBinaryMessenger
+
+  init(messenger: FlutterBinaryMessenger) {
+    self.messenger = messenger
+    super.init()
+  }
+
+  func create(
+    withFrame frame: CGRect,
+    viewIdentifier viewID: Int64,
+    arguments args: Any?
+  ) -> FlutterPlatformView {
+    SystemBackButton(
+      frame: frame,
+      channel: FlutterMethodChannel(
+        name: "\(Self.viewType)/\(viewID)",
+        binaryMessenger: messenger
+      )
+    )
+  }
+}
+
+/// Uses UINavigationBar's real back item so UIKit supplies the chevron and glass.
+private final class SystemBackButton: NSObject, FlutterPlatformView, UINavigationBarDelegate {
+  private let bar: UINavigationBar
+  private let channel: FlutterMethodChannel
+
+  init(frame: CGRect, channel: FlutterMethodChannel) {
+    bar = UINavigationBar(frame: frame)
+    self.channel = channel
+    super.init()
+
+    let previous = UINavigationItem()
+    previous.backButtonDisplayMode = .minimal
+    bar.setItems([previous, UINavigationItem()], animated: false)
+    bar.delegate = self
+  }
+
+  func view() -> UIView { bar }
+
+  func navigationBar(_ navigationBar: UINavigationBar, shouldPop item: UINavigationItem) -> Bool {
+    channel.invokeMethod("back", arguments: nil)
+    return false
   }
 }

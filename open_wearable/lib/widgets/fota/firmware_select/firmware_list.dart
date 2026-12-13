@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -106,10 +107,11 @@ class _FirmwareListState extends State<FirmwareList> {
       appBar: AppNavigationBar(
         title: const Text('Select Firmware'),
         actions: [
-          IconButton(
+          AppToolbarButton(
+            label: 'Select custom firmware',
+            symbol: 'doc.badge.plus',
             onPressed: _onCustomFirmwareSelect,
-            icon: const Icon(Icons.upload_file_rounded),
-            padding: EdgeInsets.zero,
+            icon: Icons.upload_file_rounded,
           ),
         ],
       ),

@@ -1,6 +1,12 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNSegmentedControl;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/view_models/sensor_data_provider.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/common/no_devices_prompt.dart';
@@ -53,6 +59,11 @@ class SensorPage extends StatefulWidget {
 
 class _SensorPageState extends State<SensorPage>
     with SingleTickerProviderStateMixin {
+  static const _configureLabel = 'Configure';
+  static const _liveDataLabel = 'Live Data';
+  static const _recorderTabLabel = 'Recorder';
+  static const _tabLabels = [_configureLabel, _liveDataLabel, _recorderTabLabel];
+
   late final TabController _tabController;
   final Map<(Wearable, Sensor), SensorDataProvider> _sensorDataProviders = {};
   WearablesProvider? _wearablesProvider;
@@ -120,39 +131,23 @@ class _SensorPageState extends State<SensorPage>
             headerSliverBuilder:
                 (BuildContext context, bool innerBoxIsScrolled) {
               return [
-                SliverAppBar(
-                  title: Text("Sensors"),
+                AppNavigationBar(
+                  title: const Text("Sensors"),
                   actions: [
                     const AppBarRecordingIndicator(),
                     const ConnectorActivityIndicator(),
-                    IconButton(
-                      icon: Icon(Icons.bluetooth),
+                    AppToolbarButton(
+                      label: 'Connect devices',
+                      icon: Icons.bluetooth,
                       onPressed: () {
                         context.push('/connect-devices');
                       },
                     ),
                   ],
-                  pinned: true,
-                  floating: false,
-                  snap: false,
-                  forceElevated: innerBoxIsScrolled,
-                  bottom: TabBar(
-                    controller: _tabController,
-                    tabs: [
-                      const Tab(text: 'Configure'),
-                      const Tab(text: 'Live Data'),
-                      Tab(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const RecordingActivityIndicator(size: 14),
-                            const SizedBox(width: 4),
-                            Text('Recorder'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                ).buildSliver(
+                  context,
+                  scrolledUnder: innerBoxIsScrolled,
+                  bottom: _buildTabSelector(context),
                 ),
               ];
             },
@@ -179,6 +174,88 @@ class _SensorPageState extends State<SensorPage>
       },
     );
   }
+
+  /// Keeps the Apple segmented control in sync with taps and page swipes.
+  PreferredSizeWidget _buildTabSelector(BuildContext context) {
+    if (Theme.of(context).platform == TargetPlatform.macOS) {
+      return _buildMacSelector();
+    }
+    if (!AppNavigationBar.usesCupertino(context)) {
+      return TabBar(
+        controller: _tabController,
+        tabs: [
+          const Tab(text: _configureLabel),
+          const Tab(text: _liveDataLabel),
+          Tab(child: _recorderLabel()),
+        ],
+      );
+    }
+
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          height: 48,
+          child: ListenableBuilder(
+            listenable: _tabController,
+            builder: (context, _) => Row(
+              children: [
+                Expanded(
+                  child: CNSegmentedControl(
+                    labels: _tabLabels,
+                    height: 44,
+                    selectedIndex: _tabController.index,
+                    onValueChanged: openTab,
+                    semanticLabel: 'Sensors',
+                  ),
+                ),
+                const RecordingActivityIndicator(size: 14),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Centers the Mac view selector using the standard Cupertino appearance.
+  //TODO: move this to the same logic as iOS
+  PreferredSizeWidget _buildMacSelector() => PreferredSize(
+        preferredSize: const Size.fromHeight(48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Center(
+            child: SizedBox(
+              width: 384,
+              child: ListenableBuilder(
+                listenable: _tabController,
+                builder: (context, _) => CupertinoSlidingSegmentedControl<int>(
+                  groupValue: _tabController.index,
+                  onValueChanged: (index) {
+                    if (index != null) openTab(index);
+                  },
+                  children: {
+                    0: const Text(_configureLabel),
+                    1: const Text(_liveDataLabel),
+                    2: _recorderLabel(),
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// Pairs the recording status dot with its tab label.
+  Widget _recorderLabel() => const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RecordingActivityIndicator(size: 14),
+          SizedBox(width: 4),
+          Flexible(child: Text(_recorderTabLabel, overflow: TextOverflow.ellipsis)),
+        ],
+      );
 
   void _syncSensorDataProviders() {
     final wearables = _wearablesProvider?.wearables ?? const <Wearable>[];

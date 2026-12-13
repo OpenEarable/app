@@ -53,7 +53,7 @@ class SensorValueDetail extends StatelessWidget {
                           settings: settings,
                           onDisabledTap: settings.liveUpdatesEnabled
                               ? null
-                              : () => context.push('/settings/general'),
+                              : () => context.push('/sensors/general-settings'),
                         );
                       }
 
@@ -62,7 +62,8 @@ class SensorValueDetail extends StatelessWidget {
                           icon: Icons.sensors_off_outlined,
                           title: 'Live data graph hidden',
                           subtitle: 'Tap to open General settings',
-                          onTap: () => context.push('/settings/general'),
+                          onTap: () =>
+                              context.push('/sensors/general-settings'),
                         ),
                       );
                     },

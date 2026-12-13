@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/apps/posture_tracker/model/earable_attitude_tracker.dart';
@@ -75,8 +76,10 @@ class _PostureTrackerViewState extends State<PostureTrackerView> {
           appBar: AppNavigationBar(
             title: const Text('Posture Tracker'),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.settings_outlined),
+              AppToolbarButton(
+                label: 'Posture Tracker settings',
+                symbol: 'gearshape',
+                icon: Icons.settings_outlined,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(

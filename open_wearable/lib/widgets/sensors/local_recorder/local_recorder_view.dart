@@ -311,6 +311,7 @@ class _LocalRecorderViewState extends State<LocalRecorderView> {
 
         return SafeArea(
           top: false,
+          bottom: false,
           child: RefreshIndicator.adaptive(
             onRefresh: _listRecordings,
             child: ListView(
