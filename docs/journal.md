@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
+## 2026-12-13: ±8 g und Absprunggeschwindigkeit von `main` übernommen
+
+**Was:** `main` (mit PR #25 `feat/jump-takeoff-speed`) erneut in `feat/step-counter` gemergt. Damit liest auch dieser Branch die IMU mit ±8 g (gepatchtes `open_earable_flutter` unter `open_wearable/third_party/`) und schätzt die Sprunghöhe zusätzlich über die Absprunggeschwindigkeit (`heuristic-4`). Konflikte gelöst: Die Sprungerkennung bekommt `vertical`/`saturated`, aufgefüllte Datenlücken setzen sie weiter zurück. Signalanzeige „Sensor range exceeded“ bzw. „Hard impact“ statt „Impact clipped“. Export enthält `runModel` und `takeoffModel`.
+
+**Warum:** Die Earables der Gruppe laufen jetzt mit ±8 g. Ohne den Patch kämen alle Beschleunigungen im Lauf- und Schrittzähler-Code viermal zu klein an.
+
+**Ergebnis:** `flutter analyze` ohne Fehler (4 alte Hinweise zu fehlenden Kommas), alle 288 Tests bestehen.
+
+**Offen:** Schwellen für Schritte und Laufen (z. B. Flugphase |a| < 3,5 m/s²) mit ±8-g-Aufnahmen nachprüfen. Sie stammen aus ±2-g-Aufnahmen, Spitzen waren dort abgeschnitten.
+
 ## 2026-12-13: Laufen mit `main` zusammengeführt (eine Session pro Aktivität)
 
 **Was:** `main` in `feat/step-counter` gemergt. Auf `main` startet jetzt jede Aktivität (Steps, Squats, Push-ups, Jump test) eine eigene Session, Übungen innerhalb einer Schritt-Session gibt es nicht mehr. Der Lauf ist deshalb Teil der Session „Steps“: Die Karte „Running“ steht in der Live-Ansicht dieser Session, das Ende der Session beendet auch den Lauf. Übernommen von beiden Seiten: Auffüllen von Datenlücken und Kalibrierung über kurze Lücken (Lauf) sowie die neue Sprungerkennung mit `armed`/`gravity` (main). Bildschirm bleibt während jeder Session an.
@@ -11,6 +21,18 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 **Ergebnis:** `flutter analyze` ohne Fehler (4 Hinweise zu fehlenden Kommas, schon auf `main`), alle 281 Tests bestehen. Angepasst: Lauf-Tests starten jetzt eine Session „Steps“ statt `start()`, der Test „Übungen während eines Laufs gesperrt“ prüft jetzt, dass keine andere Aktivität startet. Replay der Treppenaufnahme unverändert (111 Schritte, 0 s Laufen).
 
 **Offen:** Live-Test des neuen Ablaufs auf dem Gerät.
+
+
+## 2026-12-11: Absprung-Höhe auf dieselbe 40-ms-Regel wie die Flugzeit umgestellt
+
+**Was:** Die Absprunggeschwindigkeit wird jetzt bis zur Freifall-Unterschreitung integriert. Danach wird wie bei der Flugzeit-Methode der 40-ms-Offset abgezogen: `v − g · 0,02`. Vorher lief die Integration 40 ms weiter. Das zog `g · 0,04` ab, und die Absprung-Höhe lag dadurch für denselben Sprung rund 4 cm zu tief. Details: [algorithmen/sprunghoehe.md](algorithmen/sprunghoehe.md#erste-session-mit-8-g-09122026).
+
+**Warum:** Aufgefallen in der ersten Session mit ±8 g (09.12., 1 Person, OpenEarable-CBE6, 7 Sprünge, keine Referenz). Bei Sprung 6 passt die Geschwindigkeit an der Freifall-Unterschreitung (2,20 m/s) gut zur rohen Flugzeit (0,434 s, also 2,13 m/s). Die alte Formel machte daraus trotzdem 15,3 statt 19,0 cm. Export jetzt `algorithmVersion: heuristic-4`. Der synthetische Test war auf die alte Formel abgestimmt und ist jetzt physikalisch konsistent gebaut.
+
+**Ergebnis:** Replay der Session: Sprung 6 jetzt 20,5 statt 15,3 cm (Flugzeit 19,0 cm). Sprung 2 und 7 bleiben markiert (1,8 bzw. 5,0 cm gegenüber 13,4 bzw. 10,9 cm). Die Messbereichsumstellung ist für CBE6 bestätigt: Spitzen bis 4,3 g, nichts abgeschnitten.
+
+**Offen:** Nach dem Abdruck bleibt der Kopf oft noch 0,1–0,3 s bei 0,3–0,5 g, bevor die Freifall-Schwelle erreicht wird. Dabei geht in der Integration Geschwindigkeit verloren. Das erst mit Video-Referenz angehen. Nur vor 3 von 7 Sprüngen gab es eine Ruhephase.
+
 
 ## 2026-12-03: Gehen–Laufen–Gehen mit zwei Personen
 
@@ -22,6 +44,21 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
 **Offen:** Schritte direkt nach dem Wechsel auf Gehen, Referenzmessung, mehr Personen.
 
+
+## 2026-12-01: IMU auf ±8 g, Absprunggeschwindigkeit als Gegenprobe zur Sprunghöhe
+
+**Was:** Der Lehrstuhl hat die Firmware unserer Earables von ±2 g auf ±8 g umgestellt. Die App schätzt jetzt zusätzlich zur Flugzeit die Absprunggeschwindigkeit: Sie integriert die vertikale Beschleunigung von der letzten Ruhephase bis zum Abheben der Zehen und rechnet `h = v²/2g`. Weichen beide Höhen mehr als 5 cm bzw. 30 % voneinander ab, markiert die App den Sprung („legs tucked?“ bzw. „early landing?“). Export: `algorithmVersion: heuristic-3` mit `takeoffSpeed`, `takeoffHeightCm` und `consistent` pro Sprung. Details: [algorithmen/sprunghoehe.md](algorithmen/sprunghoehe.md#gegenprobe-über-die-absprunggeschwindigkeit-01122026).
+
+**Warum:** Wer die Beine anzieht oder mit gebeugten Knien landet, verlängert die Flugzeit, ohne höher zu springen (bis 15 cm Fehler am 13.11.). Die Absprunggeschwindigkeit hängt davon nicht ab. Mit ±2 g war der Abdruck aber fast immer abgeschnitten, deshalb erst jetzt.
+
+**Verworfen:** Die Absprung-Höhe gleich als Hauptwert anzeigen. Ohne Video-Vergleich mit ±8 g ist ihre Genauigkeit unbekannt, die Flugzeit-Höhe ist geprüft (MAE 2,2 cm). Den Scheitelpunkt aus den IMU-Daten ablesen und die Steigzeit verdoppeln: Im Flug misst der Sensor durchgehend etwa 0 g, der Scheitelpunkt ist im Signal nicht zu sehen.
+
+**Ergebnis:** Synthetische Tests grün (Geschwindigkeit auf 0,08 m/s genau, Markierung bei längerer Flugzeit, keine Schätzung bei abgeschnittenem Abdruck oder ohne Ruhephase). Replay alter ±2-g-Aufnahmen (1 Person): Ruhephase vor 10 von 15 Sprüngen mit Pause, aber nur vor 5 von 13 in einer schnellen Sprungfolge. Für die Genauigkeit gibt es noch keine Aussage.
+
+**App-Seite:** `open_earable_flutter` 2.5.0 dekodiert das kompakte IMU-Format fest mit ±2 g. Das Paket liegt deshalb gepatcht unter `open_wearable/third_party/` und ist per `dependency_overrides` eingebunden. Verworfen: ein Fork auf GitHub (zusätzliches öffentliches Repo) und ein Faktor 4 nur im Activity Tracker (Sensoransicht und Recorder wären falsch geblieben). Folge: Earables mit Standard-Firmware zeigen in unserer App viermal zu große Werte.
+
+**Offen:** Am Gerät mit ±8 g nachtesten (in Ruhe ca. 9,8 m/s²). Danach erste Video-Session mit ±8 g, Toleranz festlegen, ein paar Sprünge absichtlich mit angezogenen Beinen.
+
 ## 2026-11-25: Ende des Laufens korrigiert
 
 **Was:** Bei jedem Wechsel auf Gehen werden die Gehschritte und die Zeit seit der letzten Flugphase von Laufen auf Gehen umgebucht. Danach gilt Gehen bis zur nächsten Flugphase. `run_walking_patches.py` bildet das nach und prüft es weiter Sample für Sample gegen die App. Details in [laufen.md](algorithmen/laufen.md#änderung-25112026-ende-des-laufens).
@@ -31,6 +68,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 **Ergebnis:** Replay (eine Person, 100 Hz): die fünf vollen Gehpausen vollständig Gehen (vorher 8,2 von 28,3 s), dafür im durchgehend gelaufenen 10,6-km-Lauf 6 → 12 s als Gehen (Garmin: 0 s). `flutter analyze` ohne Befund, alle 269 Tests bestehen. Abbildungen lokal.
 
 **Offen:** Live-Test, „Walking breaks“ der Zusammenfassung (2 von 5 gefunden).
+
 
 ## 2026-11-25: Drei kurze Läufe ausgewertet, Gehpausen von 5 s gehen verloren
 
@@ -42,6 +80,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
 **Offen:** Schnelleres Ende des Laufens, ohne den 10,6-km-Lauf zu verschlechtern. Schritte mit echter Referenz.
 
+
 ## 2026-11-24: Schrittzähler nicht mehr im halben Takt
 
 **Was:** Ein als Ausreißer übersprungener Peak zählt nach, wenn er zwischen zwei Flugphasen liegt. Details in [schrittzaehler.md](algorithmen/schrittzaehler.md#änderung-24112026-kein-halber-takt-beim-loslaufen).
@@ -51,6 +90,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 **Ergebnis:** Replay des 10,6-km-Laufs (eine Person, 100 Hz): 36 statt 20 Schritte beim Loslaufen, bei 36 Flugphasen. Aufnahmen vom 18.11. unverändert. `flutter analyze` ohne Befund, alle 266 Tests bestehen.
 
 **Offen:** Live-Test, langsames Joggen ohne deutliche Flugphase.
+
 
 ## 2026-11-24: Beginn des Laufens korrigiert
 
@@ -62,6 +102,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
 **Offen:** Schrittzähler zählt beim Übergang vom Gehen zum Laufen zeitweise nur jeden zweiten Schritt (behoben, siehe vorheriger Eintrag). Live-Test.
 
+
 ## 2026-11-24: Datenlücken im Lauf auffüllen
 
 **Was:** Während eines Laufs werden Lücken bis 0,6 s linear aufgefüllt, längere zählen nicht zum Lauf und werden als „Data missing due to connection issues“ angezeigt. Neu: `RunGapFiller`, Spalte `missing_s`, Replay-Option `--no-gap-fill`; `run_walking_patches.py` markiert aufgefüllte Lücken. Sprünge und Liegestütze unverändert. Details in [laufen.md](algorithmen/laufen.md#änderung-24112026-datenlücken-auffüllen).
@@ -71,6 +112,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 **Ergebnis:** Replay des 10,6-km-Laufs (eine Person, 100 Hz, Garmin als Referenz): als Gehen erkannt 38 → 22 s, 13 137 → 13 204 Schritte (Garmin 13 160). Künstliche Lücken: bis 0,5 s deutlich besser, bei 0,6 s etwa neutral, darüber schlechter als ohne Auffüllen. `flutter analyze` ohne Befund, alle 261 Tests bestehen.
 
 **Offen:** Live-Test, Ursache der Lücken, Bluetooth mit höherer Priorität.
+
 
 ## 2026-11-23: Startknopf für Läufe, Halten zum Beenden
 
@@ -82,6 +124,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
 **Offen:** Test auf dem Gerät beim Laufen, ob 3 s passen.
 
+
 ## 2026-11-23: Laufen stabiler erkennen
 
 **Was:** `RunTracker` behält bei Lücken bis 1,5 s die Schritte im Fenster, beendet Laufen erst unter 40 % statt 60 % Schritten mit Flugphase und nutzt 3,5 statt 3,0 m/s² als Schwelle. Details in [laufen.md](algorithmen/laufen.md#änderung-23112026-laufen-stabiler-erkennen).
@@ -92,6 +135,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 
 **Offen:** Live auf dem Gerät, zügiges Gehen und langsames Joggen mit weiteren Personen. Der Wechsel von Laufen zu Gehen wird etwa 1–2 s später erkannt.
 
+
 ## 2026-11-23: 10,6-km-Lauf draußen, Laufen als Gehen erkannt
 
 **Was:** Lauf vom 22.11. gegen die Garmin-Uhr ausgewertet und jeden als Gehen erkannten Abschnitt einer Ursache zugeordnet. Replay-Tool um `--samples-csv` erweitert, Skript `run_walking_patches.py` für ein Diagramm der ganzen Aufnahme. Der Algorithmus wurde danach geändert, siehe vorheriger Eintrag. Details in [laufen.md](algorithmen/laufen.md#auswertung-23112026-laufen-als-gehen-erkannt).
@@ -101,6 +145,7 @@ Neueste Einträge oben. Format siehe [README](README.md#journal-eintrag).
 **Ergebnis:** Eine Person, OpenEarable 2.0 links, 100 Hz, etwa 80 min, Garmin als Referenz. 84 % der Fehlzeit entstehen, weil das Minimum von |a| im Lauf von 1,7 auf 2,7 m/s² steigt und die Schwelle 3 m/s² zu oft verfehlt, 15 % durch kurze Datenlücken, die das Schrittfenster leeren. Im Replay sinkt die Fehlzeit mit Schwelle 4,0 und behaltenem Fenster von 547 auf 40 s, ohne Gehen als Laufen zu erkennen (42 Gehschritte).
 
 **Offen:** Ob verrutschtes Earable, Kopfhaltung oder Laufstil das Minimum anhebt.
+
 
 ## 2026-11-22: Lauf-Code aufgeräumt
 

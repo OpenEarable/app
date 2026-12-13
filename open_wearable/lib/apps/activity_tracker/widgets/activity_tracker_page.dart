@@ -573,7 +573,9 @@ class _ActivityPage extends StatelessWidget {
                         const SizedBox(height: 8),
                         ActivityCaption(
                           jumpMode
-                              ? 'cm · estimated height'
+                              ? last?.consistent == false
+                                  ? 'cm · ${last!.crossCheck}'
+                                  : 'cm · estimated height'
                               : stepMode
                                   ? 'steps in this session'
                                   : 'repetitions',
@@ -690,7 +692,7 @@ class _ActivityPage extends StatelessWidget {
                 ] else ...[
                   const ActivityNotice(
                     'Jump straight up',
-                    'Begin from a still position. Keep take-off and landing posture similar. Height uses flight time and is an estimate.',
+                    'Begin from a still position. Keep take-off and landing posture similar. Height uses flight time, the push-off speed cross-checks it.',
                   ),
                   AppSectionCard(
                     title: 'Recent attempts',
@@ -713,7 +715,7 @@ class _ActivityPage extends StatelessWidget {
                                     ),
                                     subtitle: ActivityCaption(
                                       j.reason ??
-                                          'Good signal · flight ${j.flightSeconds.toStringAsFixed(2)} s',
+                                          'Flight ${j.flightSeconds.toStringAsFixed(2)} s · ${j.crossCheck}',
                                     ),
                                     trailing: Text(
                                       j.heightCm == null

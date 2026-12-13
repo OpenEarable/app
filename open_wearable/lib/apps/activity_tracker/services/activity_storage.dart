@@ -90,13 +90,15 @@ class ActivityStorage {
     await json.writeAsString(
       const JsonEncoder.withIndent('  ').convert({
         'schemaVersion': 1,
-        'algorithmVersion': 'heuristic-2',
+        'algorithmVersion': 'heuristic-4',
         'heightModel':
             'g * flight_seconds^2 / 8; equal take-off and landing posture assumed',
         'runModel':
             'running step = flight phase (|a| < 3.5 m/s²) since the previous step; '
                 'distance = running steps × runStepLengthM + walking steps × '
                 'walkStepLengthM unless editedDistanceM is set',
+        'takeoffModel':
+            'takeoffSpeed^2 / 2g; speed integrated from the last quiet stance to toe-off; needs ±8 g IMU range',
         'session': session.toJson(),
       }),
     );
