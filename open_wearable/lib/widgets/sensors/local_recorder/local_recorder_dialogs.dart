@@ -1,27 +1,27 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LocalRecorderDialogs {
   static Future<bool> askOverwriteConfirmation(
     BuildContext context,
     String dirPath,
   ) async {
-    return await showPlatformDialog<bool>(
+    return await showAdaptiveDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: PlatformText('Directory not empty'),
-            content: PlatformText(
+          barrierDismissible: true,
+          builder: (ctx) => AlertDialog.adaptive(
+            title: Text('Directory not empty'),
+            content: Text(
                 '"$dirPath" already contains files or folders.\n\n'
                 'New sensor files will be added; existing files with the same '
                 'names will be overwritten. Continue anyway?'),
             actions: [
-              PlatformTextButton(
+              TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: PlatformText('Cancel'),
+                child: Text('Cancel'),
               ),
-              PlatformTextButton(
+              TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: PlatformText('Continue'),
+                child: Text('Continue'),
               ),
             ],
           ),
@@ -33,14 +33,15 @@ class LocalRecorderDialogs {
     BuildContext context,
     String message,
   ) async {
-    await showPlatformDialog(
+    await showAdaptiveDialog(
       context: context,
-      builder: (_) => PlatformAlertDialog(
-        title: PlatformText('Error'),
-        content: PlatformText(message),
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
+        title: Text('Error'),
+        content: Text(message),
         actions: [
-          PlatformDialogAction(
-            child: PlatformText('OK'),
+          TextButton(
+            child: Text('OK'),
             onPressed: () => Navigator.pop(context),
           ),
         ],

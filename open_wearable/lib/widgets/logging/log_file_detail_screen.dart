@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 
 class LogFileDetailScreen extends StatefulWidget {
   const LogFileDetailScreen({
@@ -40,8 +40,8 @@ class _LogFileDetailScreenState extends State<LogFileDetailScreen> {
   Widget build(BuildContext context) {
     final fileName = widget.file.path.split(Platform.pathSeparator).last;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: Text(fileName),
       ),
       body: FutureBuilder<String>(
@@ -49,7 +49,7 @@ class _LogFileDetailScreenState extends State<LogFileDetailScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: PlatformCircularProgressIndicator(),
+              child: CircularProgressIndicator.adaptive(),
             );
           }
 

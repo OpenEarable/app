@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/apps/posture_tracker/view/arc_painter.dart';
 
 /// A widget that displays the roll of the head and neck.

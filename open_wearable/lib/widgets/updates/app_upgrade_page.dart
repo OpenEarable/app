@@ -1,7 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/app_upgrade_highlight.dart';
 
 const double _upgradeCardSpacing = 8;
@@ -30,7 +29,7 @@ class AppUpgradePage extends StatelessWidget {
     final VoidCallback dismiss =
         onContinue ?? () => Navigator.of(context).maybePop();
 
-    return PlatformScaffold(
+    return Scaffold(
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(

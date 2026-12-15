@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Describes a single feature highlight shown in the post-upgrade experience.
 class AppUpgradeFeatureHighlight {

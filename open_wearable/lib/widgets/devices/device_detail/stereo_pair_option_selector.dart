@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:provider/provider.dart';
@@ -422,9 +422,9 @@ class _StereoPairOptionSelectorState<T, M>
                 SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(
+                  child: CircularProgressIndicator.adaptive(
                     strokeWidth: 2,
-                    color: theme.colorScheme.primary,
+                    valueColor: AlwaysStoppedAnimation(theme.colorScheme.primary),
                   ),
                 ),
             ],

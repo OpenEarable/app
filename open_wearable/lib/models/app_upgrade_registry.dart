@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/app_upgrade_highlight.dart';
 
 /// Central registry for version-specific post-upgrade announcements.
@@ -237,7 +237,7 @@ class AppUpgradeRegistry {
         ),
         AppUpgradeFeatureHighlight(
           icon: Icons.system_update_rounded,
-          title: 'Clearer firmware updates',
+          title: 'More reliable firmware updates',
           description:
               'Follow upload, reset, and verification with clearer progress, a verification countdown, and improved recovery when an update fails.',
         ),

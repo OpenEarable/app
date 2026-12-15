@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/models/app_upgrade_registry.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -29,14 +29,14 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('Settings'),
-        trailingActions: [
+        actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          PlatformIconButton(
-            icon: Icon(context.platformIcons.bluetooth),
+          IconButton(
+            icon: Icon(Icons.bluetooth),
             onPressed: onConnectRequested,
           ),
         ],
@@ -130,8 +130,8 @@ class _AboutPageState extends State<_AboutPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('About'),
       ),
       body: ListView(
@@ -412,8 +412,8 @@ class _OpenSourceLicensesPageState extends State<_OpenSourceLicensesPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('Open source licenses'),
       ),
       body: FutureBuilder<List<_PackageLicenseEntry>>(
@@ -424,7 +424,7 @@ class _OpenSourceLicensesPageState extends State<_OpenSourceLicensesPage> {
               child: SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
               ),
             );
           }

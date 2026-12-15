@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/models/app_shutdown_settings.dart';
 
 /// Describes the global rendering policy for live data graphs.

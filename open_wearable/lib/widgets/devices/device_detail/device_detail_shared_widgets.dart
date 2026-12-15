@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 
 class ActionSurface extends StatelessWidget {
@@ -214,9 +214,9 @@ class AsyncValueText extends StatelessWidget {
           return SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(
+            child: CircularProgressIndicator.adaptive(
               strokeWidth: 2,
-              color: colorScheme.primary,
+              valueColor: AlwaysStoppedAnimation(colorScheme.primary),
             ),
           );
         }
@@ -246,9 +246,9 @@ class InlineLoading extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(
+        child: CircularProgressIndicator.adaptive(
           strokeWidth: 2,
-          color: colorScheme.primary,
+          valueColor: AlwaysStoppedAnimation(colorScheme.primary),
         ),
       ),
     );

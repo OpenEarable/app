@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -118,9 +118,10 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
 
   /// Asks the user to confirm the destructive slot erase operation.
   Future<bool> _confirmEraseSlot(FirmwareSlotInfo slot) async {
-    final result = await showPlatformDialog<bool>(
+    final result = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (_) => PlatformAlertDialog(
+      barrierDismissible: true,
+      builder: (_) => AlertDialog.adaptive(
         title: const Text('Erase Firmware Slot?'),
         content: Text(
           'This erases image ${slot.image}, slot ${slot.slot} from the '
@@ -128,14 +129,11 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
           'updates.',
         ),
         actions: <Widget>[
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
-          PlatformDialogAction(
-            cupertino: (_, __) => CupertinoDialogActionData(
-              isDestructiveAction: true,
-            ),
+          TextButton(
             child: const Text('Erase'),
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -176,8 +174,8 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('Image Slots'),
       ),
       body: FutureBuilder<List<FirmwareSlotInfo>>(
@@ -185,7 +183,7 @@ class _FotaSlotsPageState extends State<FotaSlotsPage> {
         builder: (context, snapshot) {
           final slots = snapshot.data ?? const <FirmwareSlotInfo>[];
 
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             onRefresh: _refreshSlots,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -426,9 +424,9 @@ class _SlotsLoadingCard extends StatelessWidget {
           SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(
+            child: CircularProgressIndicator.adaptive(
               strokeWidth: 2,
-              color: colorScheme.primary,
+              valueColor: AlwaysStoppedAnimation(colorScheme.primary),
             ),
           ),
           const SizedBox(width: 10),
@@ -639,7 +637,7 @@ class _SlotEraseAction extends StatelessWidget {
             ? const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
               )
             : const Icon(Icons.delete_outline_rounded, size: 18),
         label: Text(isErasing ? 'Erasing slot' : 'Erase slot'),

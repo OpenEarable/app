@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/wearable_display_group.dart';
@@ -495,7 +494,7 @@ class _SensorValuesPageState extends State<SensorValuesPage>
                   ),
                 ),
                 const SizedBox(height: 14),
-                PlatformText(
+                Text(
                   emptyState.title,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -503,7 +502,7 @@ class _SensorValuesPageState extends State<SensorValuesPage>
                   ),
                 ),
                 const SizedBox(height: 6),
-                PlatformText(
+                Text(
                   emptyState.subtitle,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
