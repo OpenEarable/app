@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:provider/provider.dart';
@@ -439,7 +440,7 @@ class _StereoPairOptionSelectorState<T, M>
           const SizedBox(height: 4),
           if (_pairedManager != null &&
               widget.applyScope == StereoPairApplyScope.userSelectable)
-            SwitchListTile.adaptive(
+            AppSwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
               value: _applyToStereoPair,

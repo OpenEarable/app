@@ -1,4 +1,8 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNButton, CNButtonConfig, CNButtonStyle;
 import 'package:material_ui/material_ui.dart';
+
+import 'native_apple_controls.dart';
 
 class NoDevicesPrompt extends StatelessWidget {
   final VoidCallback onScanPressed;
@@ -59,11 +63,22 @@ class NoDevicesPrompt extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: onScanPressed,
-            icon: const Icon(Icons.search_rounded, size: 18),
-            label: const Text('Scan for devices'),
-          ),
+          if (supportsNativeAppleControls(context))
+            CNButton(
+              label: 'Scan for devices',
+              customIcon: Icons.search_rounded,
+              onPressed: onScanPressed,
+              config: const CNButtonConfig(
+                style: CNButtonStyle.borderedProminent,
+                shrinkWrap: true,
+              ),
+            )
+          else
+            FilledButton.icon(
+              onPressed: onScanPressed,
+              icon: const Icon(Icons.search_rounded, size: 18),
+              label: const Text('Scan for devices'),
+            ),
         ],
       ),
     );

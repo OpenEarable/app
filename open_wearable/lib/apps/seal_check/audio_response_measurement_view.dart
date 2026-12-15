@@ -1,8 +1,13 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNSegmentedControl;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoSlidingSegmentedControl;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:open_wearable/widgets/common/native_apple_controls.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -203,8 +208,11 @@ class _SealCheckMeasurementViewState extends State<SealCheckMeasurementView> {
                             };
                             String msg;
                             try {
-                              final path = await _saveResultToDownloadsAsJson(combined);
-                              msg = path == null ? 'Save canceled.' : 'Saved to: $path';
+                              final path =
+                                  await _saveResultToDownloadsAsJson(combined);
+                              msg = path == null
+                                  ? 'Save canceled.'
+                                  : 'Saved to: $path';
                             } catch (error) {
                               msg = 'Could not save JSON: $error';
                             }
@@ -665,8 +673,8 @@ class _SealCheckMeasurementViewState extends State<SealCheckMeasurementView> {
         child: Card(
           child: Column(
             children: [
-              TabBar(
-                tabs: tabs.map((t) => Tab(text: t.label)).toList(),
+              _RawValuesTabSelector(
+                labels: [for (final tab in tabs) tab.label],
               ),
               Expanded(
                 child: TabBarView(
@@ -815,4 +823,46 @@ class _DashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashPainter old) => old.color != color;
+}
+
+/// Selects the raw results table while keeping horizontal swipes in sync.
+class _RawValuesTabSelector extends StatelessWidget {
+  const _RawValuesTabSelector({required this.labels});
+
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppNavigationBar.usesCupertino(context)) {
+      return TabBar(tabs: [for (final label in labels) Tab(text: label)]);
+    }
+
+    final controller = DefaultTabController.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          if (supportsNativeAppleControls(context)) {
+            return CNSegmentedControl(
+              labels: labels,
+              selectedIndex: controller.index,
+              onValueChanged: controller.animateTo,
+              semanticLabel: 'Raw results',
+            );
+          }
+
+          return CupertinoSlidingSegmentedControl<int>(
+            groupValue: controller.index,
+            onValueChanged: (index) {
+              if (index != null) controller.animateTo(index);
+            },
+            children: {
+              for (final (index, label) in labels.indexed) index: Text(label),
+            },
+          );
+        },
+      ),
+    );
+  }
 }

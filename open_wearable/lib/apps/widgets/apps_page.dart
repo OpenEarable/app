@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -269,14 +270,15 @@ class AppsPage extends StatelessWidget {
     }
     final orderedApps = [...enabledApps, ...disabledApps];
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: Text("Apps"),
         actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          IconButton(
-            icon: Icon(Icons.bluetooth),
+          AppToolbarButton(
+            label: 'Connect devices',
+            icon: Icons.bluetooth,
             onPressed: () {
               context.push('/connect-devices');
             },

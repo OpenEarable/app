@@ -265,7 +265,8 @@ class _FilterToggleTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch.adaptive(
+              AppSwitch(
+                semanticLabel: title,
                 value: value,
                 activeThumbColor: colorScheme.surface,
                 activeTrackColor: accentColor,

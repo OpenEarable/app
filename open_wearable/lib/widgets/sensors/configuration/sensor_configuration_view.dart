@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/app_store_preview.dart';
@@ -305,7 +306,8 @@ class SensorConfigurationView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Switch.adaptive(
+                  AppSwitch(
+                    semanticLabel: 'Fixed posture IMU mode',
                     value: isFixed,
                     onChanged:
                         AppStorePreviewWearable.setPostureImuFixedModeEnabled,

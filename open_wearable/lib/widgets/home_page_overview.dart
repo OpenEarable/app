@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -27,14 +28,15 @@ class OverviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Overview'),
         actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          IconButton(
-            icon: Icon(Icons.bluetooth),
+          AppToolbarButton(
+            label: 'Connect devices',
+            icon: Icons.bluetooth,
             onPressed: onConnectRequested,
           ),
         ],
@@ -362,13 +364,15 @@ class _OverviewHeroCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,

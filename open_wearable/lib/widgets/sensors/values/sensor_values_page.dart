@@ -350,7 +350,7 @@ class _SensorValuesPageState extends State<SensorValuesPage>
             settings: graphSettings,
             onDisabledTap: graphSettings.liveUpdatesEnabled
                 ? null
-                : () => context.push('/settings/general'),
+                : () => context.push('/sensors/general-settings'),
           ),
       ],
     );
@@ -382,7 +382,7 @@ class _SensorValuesPageState extends State<SensorValuesPage>
           settings: graphSettings,
           onDisabledTap: graphSettings.liveUpdatesEnabled
               ? null
-              : () => context.push('/settings/general'),
+              : () => context.push('/sensors/general-settings'),
         ),
     ];
 

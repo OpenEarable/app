@@ -1,9 +1,45 @@
+import 'dart:io' show Platform;
+
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNSlider;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/widgets/devices/device_detail/microphone_gain_controls.dart';
 
 void main() {
+  testWidgets(
+    'the native gain slider writes the selected step on release',
+    (tester) async {
+      final manager = _FakeMicrophoneGainManager(
+        const MicrophoneGain.stereo(MicrophoneGain.defaultRegister),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.macOS),
+          home: Scaffold(
+            body: MicrophoneGainControls(
+              device: _FakeWearable(manager, deviceId: 'native-slider'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final slider = tester.widget<CNSlider>(find.byType(CNSlider).first);
+      expect(slider.step, 3);
+      slider.onChanged(15);
+      await tester.pump();
+      expect(manager.writes, isEmpty);
+      slider.onChangeEnd!(15);
+      await tester.pumpAndSettle();
+      expect(manager.writes, hasLength(1));
+      expect(find.text('+15 dB'), findsNWidgets(2));
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+    skip: !Platform.isMacOS,
+  );
+
   testWidgets('reset restores the documented default gain', (tester) async {
     final manager = _FakeMicrophoneGainManager(
       const MicrophoneGain.muted(),

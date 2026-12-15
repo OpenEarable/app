@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:open_wearable/widgets/common/app_window_title_bar.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
@@ -8,7 +11,6 @@ import 'package:open_wearable/models/wearable_display_group.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/common/no_devices_prompt.dart';
 import 'package:open_wearable/widgets/connector_activity_indicator.dart';
-import 'package:open_wearable/widgets/devices/connect_devices_page.dart';
 import 'package:open_wearable/widgets/devices/device_detail/audio_mode_widget.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_page.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_dialog.dart';
@@ -45,38 +47,37 @@ class _DevicesPageState extends State<DevicesPage> {
       builder: (context, wearablesProvider, child) {
         return LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth < 600) {
-              return _buildSmallScreenLayout(context, wearablesProvider);
-            } else {
-              return _buildLargeScreenLayout(context, wearablesProvider);
+            final compact = constraints.maxWidth < 600;
+            final content = compact
+                ? _buildSmallScreenContent(context, wearablesProvider)
+                : _buildLargeScreenLayout(context, wearablesProvider);
+            if (!compact &&
+                AppWindowSectionNavigation.maybeItemOf(context) == null) {
+              return content;
             }
+            return AppScrollingScaffold(
+              appBar: _navigationBar(context),
+              body: content,
+            );
           },
         );
       },
     );
   }
 
-  Widget _buildSmallScreenLayout(
-    BuildContext context,
-    WearablesProvider wearablesProvider,
-  ) {
-    return Scaffold(
-      appBar: AppNavigationBar(
-        title: Text("Devices"),
+  /// Keeps the connection command available in the Mac toolbar and mobile header.
+  AppNavigationBar _navigationBar(BuildContext context) => AppNavigationBar(
+        title: const Text('Devices'),
         actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          IconButton(
-            icon: Icon(Icons.bluetooth),
-            onPressed: () {
-              context.push('/connect-devices');
-            },
+          AppToolbarButton(
+            label: 'Connect devices',
+            icon: Icons.bluetooth,
+            onPressed: () => context.push('/connect-devices'),
           ),
         ],
-      ),
-      body: _buildSmallScreenContent(context, wearablesProvider),
-    );
-  }
+      );
 
   Widget _buildSmallScreenContent(
     BuildContext context,
@@ -184,23 +185,20 @@ class _DevicesPageState extends State<DevicesPage> {
         }
 
         return GridView.builder(
+          padding: SensorPageSpacing.pagePaddingWithBottomInset(context),
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 500,
             childAspectRatio: 3,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
+            crossAxisSpacing: SensorPageSpacing.gridGap,
+            mainAxisSpacing: SensorPageSpacing.gridGap,
           ),
           itemCount: groups.length + 1,
           itemBuilder: (context, index) {
             if (index == groups.length) {
               return GestureDetector(
-                onTap: () {
-                  showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const ConnectDevicesPage(),
-                  );
-                },
+                onTap: () => context.push('/connect-devices'),
                 child: Card(
+                  margin: EdgeInsets.zero,
                   color: Theme.of(context)
                       .colorScheme
                       .primaryContainer
@@ -513,7 +511,8 @@ class DeviceRow extends StatelessWidget {
                 ),
               ),
             ),
-            Switch.adaptive(
+            AppSwitch(
+              semanticLabel: 'Combine stereo pair',
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               value: combined,
               onChanged: enabled
@@ -604,6 +603,7 @@ class DeviceRow extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       isDismissible: true,
       enableDrag: true,

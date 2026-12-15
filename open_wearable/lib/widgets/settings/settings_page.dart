@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -29,14 +30,16 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Settings'),
+        transitionBetweenRoutes: true,
         actions: [
           const AppBarRecordingIndicator(),
           const ConnectorActivityIndicator(),
-          IconButton(
-            icon: Icon(Icons.bluetooth),
+          AppToolbarButton(
+            label: 'Connect devices',
+            icon: Icons.bluetooth,
             onPressed: onConnectRequested,
           ),
         ],
@@ -61,7 +64,7 @@ class SettingsPage extends StatelessWidget {
               icon: Icons.auto_awesome_rounded,
               title: 'Release history',
               subtitle: 'Browse app releases',
-              onTap: () => context.push('/whats-new'),
+              onTap: () => context.push('/settings/whats-new'),
             ),
           if (!kIsWeb)
             _QuickActionTile(
@@ -74,7 +77,7 @@ class SettingsPage extends StatelessWidget {
             icon: Icons.info_outline_rounded,
             title: 'About',
             subtitle: 'App information, version, and licenses',
-            onTap: () => context.push('/view', extra: const _AboutPage()),
+            onTap: () => context.push('/settings/about'),
           ),
         ],
       ),
@@ -82,14 +85,15 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-class _AboutPage extends StatefulWidget {
-  const _AboutPage();
+/// Displays app information and open-source licenses.
+class AboutPage extends StatefulWidget {
+  const AboutPage({super.key});
 
   @override
-  State<_AboutPage> createState() => _AboutPageState();
+  State<AboutPage> createState() => _AboutPageState();
 }
 
-class _AboutPageState extends State<_AboutPage> {
+class _AboutPageState extends State<AboutPage> {
   late final Future<PackageInfo> _packageInfoFuture;
 
   static final Uri _repoUri = Uri.parse('https://github.com/OpenEarable/app');
@@ -130,7 +134,7 @@ class _AboutPageState extends State<_AboutPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('About'),
       ),
@@ -352,9 +356,10 @@ class _AboutPageState extends State<_AboutPage> {
               title: const Text('Open source licenses'),
               subtitle: const Text('View third-party software licenses'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(
-                '/view',
-                extra: const _OpenSourceLicensesPage(),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => const _OpenSourceLicensesPage(),
+                ),
               ),
             ),
           ),
@@ -412,7 +417,7 @@ class _OpenSourceLicensesPageState extends State<_OpenSourceLicensesPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Open source licenses'),
       ),

@@ -14,7 +14,7 @@ class AppUpgradeHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<AppUpgradeHighlight> highlights = AppUpgradeRegistry.all;
 
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Release history'),
       ),
@@ -49,7 +49,8 @@ class _HighlightHistoryCard extends StatelessWidget {
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => context.push('/whats-new?version=${highlight.version}'),
+        onTap: () =>
+            context.push('/settings/whats-new?version=${highlight.version}'),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Row(

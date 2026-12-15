@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Shared spacing scale for the Sensors page tabs.
+/// Shared gutters and spacing for scrollable pages.
 class SensorPageSpacing {
   static const double sectionGap = 8;
   static const double gridGap = 10;
 
   static const EdgeInsets pagePadding = EdgeInsets.all(10);
+
+  /// Adds side and bottom safe insets while leaving the header in charge of the top.
   static EdgeInsets pagePaddingWithBottomInset(BuildContext context) {
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return EdgeInsets.fromLTRB(10, 10, 10, 10 + bottomInset);
+    final safeArea = MediaQuery.paddingOf(context);
+    return pagePadding.copyWith(
+      left: pagePadding.left + safeArea.left,
+      right: pagePadding.right + safeArea.right,
+      bottom: pagePadding.bottom + safeArea.bottom,
+    );
   }
 
   static const EdgeInsets pageHeaderPadding =

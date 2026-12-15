@@ -1,9 +1,15 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNSegmentedControl;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoSlidingSegmentedControl;
 import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
 import 'package:open_wearable/view_models/sensor_configuration_storage.dart';
 import 'package:open_wearable/view_models/sensor_profile_service.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
+import 'package:open_wearable/widgets/common/app_action_menu.dart';
+import 'package:open_wearable/widgets/common/native_apple_controls.dart';
 import 'package:open_wearable/widgets/devices/stereo_position_badge.dart';
 import 'package:open_wearable/widgets/sensors/configuration/edge_recorder_prefix_row.dart';
 import 'package:open_wearable/widgets/sensors/configuration/save_config_row.dart';
@@ -593,30 +599,15 @@ class _SensorConfigurationDeviceRowState
                     children: [
                       if (state != ProfileApplicationState.none)
                         ProfileApplicationBadge(state: state),
-                      PopupMenuButton<_ProfileActionItem>(
-                        icon: const Icon(Icons.more_horiz),
-                        tooltip: 'Actions for $title',
-                        position: PopupMenuPosition.under,
-                        onSelected: (action) async {
-                          if (mounted) await action.onPressed();
-                        },
-                        itemBuilder: (context) => [
-                          for (final action in _buildProfileActions(
-                            key: key,
-                            title: title,
-                            isBuiltIn: isBuiltIn,
-                          ))
-                            PopupMenuItem(
-                              value: action,
-                              child: Row(
-                                children: [
-                                  Icon(action.icon),
-                                  const SizedBox(width: 12),
-                                  Flexible(child: Text(action.label)),
-                                ],
-                              ),
-                            ),
-                        ],
+                      AppActionMenu(
+                        key: ValueKey(key),
+                        icon: Icons.more_horiz,
+                        label: 'Actions for $title',
+                        actions: _buildProfileActions(
+                          key: key,
+                          title: title,
+                          isBuiltIn: isBuiltIn,
+                        ),
                       ),
                     ],
                   ),
@@ -631,6 +622,45 @@ class _SensorConfigurationDeviceRowState
 
   Widget? _buildTabBar(BuildContext context) {
     if (!widget.device.hasCapability<SensorConfigurationManager>()) return null;
+
+    if (Theme.of(context).platform == TargetPlatform.macOS) {
+      // Keep clicks in Flutter for the selector embedded in the scrollable card.
+      return ListenableBuilder(
+        listenable: _tabController,
+        builder: (context, _) => CupertinoSlidingSegmentedControl<int>(
+          groupValue: _tabController.index,
+          onValueChanged: (index) {
+            if (index != null && index != _tabController.index) {
+              _tabController.animateTo(index);
+            }
+          },
+          children: const {
+            0: Text('Current'),
+            1: Text('Profiles'),
+          },
+        ),
+      );
+    }
+
+    if (supportsNativeAppleControls(context)) {
+      // AppKit needs a finite width before it can lay out the native view.
+      return SizedBox(
+        width: 176,
+        child: ListenableBuilder(
+          listenable: _tabController,
+          builder: (context, _) => CNSegmentedControl(
+            labels: const ['Current', 'Profiles'],
+            selectedIndex: _tabController.index,
+            onValueChanged: (index) {
+              if (index != _tabController.index) {
+                _tabController.animateTo(index);
+              }
+            },
+            semanticLabel: 'Sensor configuration',
+          ),
+        ),
+      );
+    }
 
     return TabBar.secondary(
       controller: _tabController,
@@ -801,32 +831,37 @@ class _SensorConfigurationDeviceRowState
     _updateContent();
   }
 
-  List<_ProfileActionItem> _buildProfileActions({
+  List<AppMenuAction> _buildProfileActions({
     required String key,
     required String title,
     required bool isBuiltIn,
   }) {
     return [
-      _ProfileActionItem(
+      AppMenuAction(
         label: 'View details',
         icon: Icons.info_outline,
+        symbol: 'info.circle',
         onPressed: () => _viewProfileDetails(key: key, title: title),
       ),
-      _ProfileActionItem(
+      AppMenuAction(
         label: 'Load',
         icon: Icons.download,
+        symbol: 'arrow.down.circle',
         onPressed: () => _loadProfile(key: key, title: title),
       ),
       if (!isBuiltIn)
-        _ProfileActionItem(
+        AppMenuAction(
           label: 'Overwrite with current settings',
           icon: Icons.save,
+          symbol: 'square.and.arrow.down',
           onPressed: () => _overwriteProfile(key: key, title: title),
         ),
       if (!isBuiltIn)
-        _ProfileActionItem(
+        AppMenuAction(
           label: 'Delete',
           icon: Icons.delete,
+          symbol: 'trash',
+          isDestructive: true,
           onPressed: () => _deleteProfile(key: key, title: title),
         ),
     ];
@@ -913,6 +948,8 @@ class _SensorConfigurationDeviceRowState
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
           height: MediaQuery.of(sheetContext).size.height * 0.82,
@@ -1142,16 +1179,4 @@ class _SensorConfigurationDeviceRowState
   }) {
     AppToast.show(context, message: message, type: type, icon: icon);
   }
-}
-
-class _ProfileActionItem {
-  final String label;
-  final IconData icon;
-  final Future<void> Function() onPressed;
-
-  const _ProfileActionItem({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
 }

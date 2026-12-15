@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:universal_ble/universal_ble.dart';
+import 'package:open_wearable/widgets/common/app_window_title_bar.dart';
 import 'package:open_wearable/models/app_background_execution_bridge.dart';
 import 'package:open_wearable/models/app_launch_session.dart';
 import 'package:open_wearable/models/app_shutdown_settings.dart';
@@ -1007,7 +1008,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       themeMode: ThemeMode.light,
       localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
       routerConfig: router,
-      builder: (context, child) => GlobalAppBannerOverlay(child: child!),
+      builder: (context, child) => AppWindowTitleBar.root(
+        child: GlobalAppBannerOverlay(child: child!),
+      ),
     );
   }
 }

@@ -1,8 +1,17 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show
+        CNTabBar,
+        CNTabBarItem,
+        CNToolbarGroupRole,
+        CNToolbarSegment,
+        CNToolbarSegmentedGroup;
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoButton, CupertinoTabBar, CupertinoTheme;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/apps/widgets/apps_page.dart';
+import 'package:open_wearable/widgets/common/app_window_title_bar.dart';
+import 'package:open_wearable/widgets/common/native_apple_controls.dart';
 import 'package:open_wearable/widgets/devices/devices_page.dart';
 import 'package:open_wearable/widgets/home_page_overview.dart';
 import 'package:open_wearable/widgets/settings/settings_page.dart';
@@ -18,10 +27,18 @@ const double _largeScreenBreakpoint = 960;
 const String _appIconAsset =
     'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png';
 
+/// Displays the main tab or sidebar chrome around the active section.
 class HomePage extends StatefulWidget {
   final int initialSectionIndex;
 
-  const HomePage({super.key, this.initialSectionIndex = _overviewIndex});
+  /// The app router supplies a shell. The screenshot preview can host pages directly.
+  final StatefulNavigationShell? navigationShell;
+
+  const HomePage({
+    super.key,
+    this.initialSectionIndex = _overviewIndex,
+    this.navigationShell,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -31,7 +48,11 @@ class _HomePageState extends State<HomePage> {
   late final SensorPageController _sensorPageController;
   late final List<_HomeDestination> _destinations;
   late final List<Widget> _sections;
-  int _selectedIndex = _overviewIndex;
+  final _sectionContainerKey = GlobalKey();
+  int _previewIndex = _overviewIndex;
+
+  int get _selectedIndex =>
+      widget.navigationShell?.currentIndex ?? _previewIndex;
 
   int _normalizeSectionIndex(int requested) {
     return (requested >= _overviewIndex && requested < _sectionCount)
@@ -43,7 +64,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
+    _previewIndex = _normalizeSectionIndex(widget.initialSectionIndex);
 
     _sensorPageController = SensorPageController();
 
@@ -75,6 +96,8 @@ class _HomePageState extends State<HomePage> {
       ),
     ];
 
+    if (widget.navigationShell != null) return;
+
     _sections = [
       OverviewPage(
         onDeviceSectionRequested: () => _jumpToSection(_devicesIndex),
@@ -100,7 +123,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
+    _previewIndex = _normalizeSectionIndex(widget.initialSectionIndex);
   }
 
   @override
@@ -108,46 +131,116 @@ class _HomePageState extends State<HomePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final platform = Theme.of(context).platform;
-        final useCupertino =
-            platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+        if (platform == TargetPlatform.macOS) {
+          if (AppWindowTitleBar.isSupported &&
+              supportsNativeAppleControls(context)) {
+            return _buildMacLayout(showLabels: constraints.maxWidth >= 760);
+          }
+          return _buildCupertinoSidebar(context);
+        }
+        final useCupertino = platform == TargetPlatform.iOS;
         if (constraints.maxWidth >= _largeScreenBreakpoint) {
           if (useCupertino) return _buildCupertinoSidebar(context);
           return _buildLargeScreenLayout(context);
         }
-        return _buildCompactLayout(useCupertino: useCupertino);
+        return _buildCompactLayout(context, useCupertino: useCupertino);
       },
     );
   }
 
-  /// Builds compact navigation while keeping the same set of mounted pages.
-  Widget _buildCompactLayout({required bool useCupertino}) {
-    return Scaffold(
-      body: _buildSections(),
-      bottomNavigationBar: useCupertino
-          ? CupertinoTabBar(
-              currentIndex: _selectedIndex,
-              onTap: _selectSection,
-              items: [
-                for (final destination in _destinations)
-                  BottomNavigationBarItem(
-                    icon: Icon(destination.icon),
-                    activeIcon: Icon(destination.selectedIcon),
-                    label: destination.title,
-                  ),
-              ],
-            )
-          : NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: _selectSection,
-              destinations: [
-                for (final destination in _destinations)
-                  NavigationDestination(
-                    icon: Icon(destination.icon),
-                    selectedIcon: Icon(destination.selectedIcon),
-                    label: destination.title,
-                  ),
-              ],
+  /// Keeps section navigation in the window toolbar at every Mac window width.
+  Widget _buildMacLayout({required bool showLabels}) {
+    return AppWindowSectionNavigation(
+      item: CNToolbarSegmentedGroup(
+        id: 'app-sections',
+        label: 'App sections',
+        role: CNToolbarGroupRole.tabs,
+        centered: true,
+        selectedIndices: {_selectedIndex},
+        onSelected: _selectSection,
+        segments: [
+          for (final (index, destination) in _destinations.indexed)
+            CNToolbarSegment(
+              label: destination.title,
+              tooltip: destination.title,
+              customIcon: showLabels
+                  ? null
+                  : index == _selectedIndex
+                      ? destination.selectedIcon
+                      : destination.icon,
             ),
+        ],
+      ),
+      child: _buildSections(),
+    );
+  }
+
+  /// Builds compact navigation while keeping the same set of mounted pages.
+  Widget _buildCompactLayout(
+    BuildContext context, {
+    required bool useCupertino,
+  }) {
+    final nativeTabs = useCupertino && supportsNativeAppleControls(context);
+    final iosNativeTabs =
+        nativeTabs && Theme.of(context).platform == TargetPlatform.iOS;
+    final keyboardVisible =
+        iosNativeTabs && MediaQuery.viewInsetsOf(context).bottom > 0;
+    return Scaffold(
+      extendBody: iosNativeTabs,
+      body: _buildSections(),
+      bottomNavigationBar: keyboardVisible
+          ? null
+          : nativeTabs
+              ? _buildNativeTabBar(context)
+              : useCupertino
+                  ? CupertinoTabBar(
+                      currentIndex: _selectedIndex,
+                      onTap: _selectSection,
+                      items: [
+                        for (final destination in _destinations)
+                          BottomNavigationBarItem(
+                            icon: Icon(destination.icon),
+                            activeIcon: Icon(destination.selectedIcon),
+                            label: destination.title,
+                          ),
+                      ],
+                    )
+                  : NavigationBar(
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: _selectSection,
+                      destinations: [
+                        for (final destination in _destinations)
+                          NavigationDestination(
+                            icon: Icon(destination.icon),
+                            selectedIcon: Icon(destination.selectedIcon),
+                            label: destination.title,
+                          ),
+                      ],
+                    ),
+    );
+  }
+
+  /// Lets the native bar manage the home-indicator clearance itself: its
+  /// measured height already includes the bottom safe area on iOS 26, so
+  /// adding Flutter padding underneath would push the glass capsule too far
+  /// up. `SafeArea(top: false)` only covers the landscape side insets and
+  /// keeps the bottom inset deterministic for the native view.
+  Widget _buildNativeTabBar(BuildContext context) {
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: CNTabBar(
+        currentIndex: _selectedIndex,
+        onTap: _selectSection,
+        items: [
+          for (final destination in _destinations)
+            CNTabBarItem(
+              label: destination.title,
+              customIcon: destination.icon,
+              activeCustomIcon: destination.selectedIcon,
+            ),
+        ],
+      ),
     );
   }
 
@@ -238,10 +331,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Keeps inactive sections mounted so tab switches preserve their state.
-  Widget _buildSections() => IndexedStack(
-        index: _selectedIndex,
-        children: _sections,
+  /// Keeps the active navigator mounted when the window changes layout.
+  Widget _buildSections() => KeyedSubtree(
+        key: _sectionContainerKey,
+        child: widget.navigationShell ??
+            IndexedStack(
+              index: _selectedIndex,
+              children: [
+                for (final (index, section) in _sections.indexed)
+                  TickerMode(enabled: index == _selectedIndex, child: section),
+              ],
+            ),
       );
 
   void _jumpToSection(int index) {
@@ -249,13 +349,14 @@ class _HomePageState extends State<HomePage> {
     _selectSection(index);
   }
 
+  /// Restores the selected branch's stack when switching sections.
   void _selectSection(int index) {
-    if (index < 0 || index >= _sections.length) return;
-
-    if (_selectedIndex != index) {
-      setState(() {
-        _selectedIndex = index;
-      });
+    if (index < 0 || index >= _sectionCount || index == _selectedIndex) return;
+    final shell = widget.navigationShell;
+    if (shell != null) {
+      shell.goBranch(index);
+    } else {
+      setState(() => _previewIndex = index);
     }
   }
 

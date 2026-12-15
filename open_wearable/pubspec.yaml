@@ -65,6 +65,7 @@ dependencies:
   record: ^7.2.0
   path: ^1.9.1
   web: ^1.1.1
+  cupertino_native_better: ^2.20.1
 
 dev_dependencies:
   flutter_test:

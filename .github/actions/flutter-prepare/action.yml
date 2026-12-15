@@ -22,6 +22,11 @@ runs:
       shell: bash
       run: echo "version=$(cat "${{ inputs.app-dir }}/.flutter_version")" >> "$GITHUB_OUTPUT"
 
+    - name: Install unzip on Windows
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: choco install unzip --yes --no-progress
+
     - name: Set up Flutter
       uses: subosito/flutter-action@v2
       with:

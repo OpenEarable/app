@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
 import 'package:open_wearable/widgets/common/app_text_field.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/widget_previews.dart';
@@ -288,9 +289,10 @@ class _LabelGroupEditorPageState extends State<LabelGroupEditorPage> {
           title: Text(title),
           actions: [
             if (_isCreateMode)
-              IconButton(
-                tooltip: 'Save',
-                icon: const Icon(Icons.check),
+              AppToolbarButton(
+                label: 'Save',
+                symbol: 'checkmark',
+                icon: Icons.check,
                 onPressed: canConfirmCreate ? _confirmCreateGroup : null,
               ),
           ],

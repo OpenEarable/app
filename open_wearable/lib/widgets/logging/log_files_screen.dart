@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_toolbar_button.dart';
+import 'package:open_wearable/widgets/common/app_action_menu.dart';
 import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +10,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../models/log_file_manager.dart';
 import '../../models/logger.dart';
-import 'log_file_detail_screen.dart';
 
 class LogFilesScreen extends StatelessWidget {
   const LogFilesScreen({super.key});
@@ -37,13 +38,14 @@ class LogFilesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppScrollingScaffold(
       appBar: AppNavigationBar(
         title: const Text('Log files'),
         actions: <Widget>[
-          IconButton(
-            padding: EdgeInsets.zero,
-            icon: Icon(Icons.delete),
+          AppToolbarButton(
+            label: 'Clear all logs',
+            symbol: 'trash',
+            icon: Icons.delete,
             onPressed: () async {
               final manager = context.read<LogFileManager>();
 
@@ -81,6 +83,7 @@ class LogFilesScreen extends StatelessWidget {
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: Consumer<LogFileManager>(
           builder: (context, manager, _) {
             // Re-fetch files whenever LogFileManager notifies listeners.
@@ -111,6 +114,9 @@ class LogFilesScreen extends StatelessWidget {
                 }
 
                 return ListView.separated(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: files.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -122,46 +128,35 @@ class LogFilesScreen extends StatelessWidget {
                     final subtitle =
                         '${modified.toLocal().toIso8601String()} • $size';
 
-                    final fileName = file.path.split(Platform.pathSeparator).last;
+                    final fileName =
+                        file.path.split(Platform.pathSeparator).last;
                     return ListTile(
                       title: Text(fileName),
                       subtitle: Text(subtitle),
                       leading: const Icon(Icons.insert_drive_file),
-                      trailing: PopupMenuButton<_LogFileAction>(
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(Icons.more_vert),
-                        tooltip: 'Actions for $fileName',
-                        position: PopupMenuPosition.under,
-                        onSelected: (action) async {
-                          switch (action) {
-                            case _LogFileAction.share:
-                              await _shareFile(file);
-                            case _LogFileAction.delete:
-                              await manager.deleteLogFile(file);
-                          }
-                        },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
-                            value: _LogFileAction.share,
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.ios_share),
-                              title: Text('Share'),
-                            ),
+                      trailing: AppActionMenu(
+                        key: ValueKey(file.path),
+                        icon: Icons.more_vert,
+                        label: 'Actions for $fileName',
+                        actions: [
+                          AppMenuAction(
+                            label: 'Share',
+                            icon: Icons.ios_share,
+                            symbol: 'square.and.arrow.up',
+                            onPressed: () => _shareFile(file),
                           ),
-                          PopupMenuItem(
-                            value: _LogFileAction.delete,
-                            child: ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.delete),
-                              title: Text('Delete'),
-                            ),
+                          AppMenuAction(
+                            label: 'Delete',
+                            icon: Icons.delete,
+                            symbol: 'trash',
+                            isDestructive: true,
+                            onPressed: () => manager.deleteLogFile(file),
                           ),
                         ],
                       ),
                       onTap: () => context.push(
-                        '/view',
-                        extra: LogFileDetailScreen(file: file),
+                        '/settings/log-files/detail',
+                        extra: file,
                       ),
                     );
                   },
@@ -174,6 +169,3 @@ class LogFilesScreen extends StatelessWidget {
     );
   }
 }
-
-/// Commands available for a single log file.
-enum _LogFileAction { share, delete }

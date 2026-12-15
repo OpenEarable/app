@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_switch.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'rgb_control.dart';
 
@@ -118,7 +119,8 @@ class _StatusLEDControlWidgetState extends State<StatusLEDControlWidget> {
               ),
             ),
             const SizedBox(width: 10),
-            Switch.adaptive(
+            AppSwitch(
+              semanticLabel: 'Disable status LED',
               value: _disableLed,
               onChanged: _busy ? null : _onDisableLedChanged,
             ),
@@ -149,7 +151,8 @@ class _StatusLEDControlWidgetState extends State<StatusLEDControlWidget> {
               ),
             ),
             const SizedBox(width: 10),
-            Switch.adaptive(
+            AppSwitch(
+              semanticLabel: 'Override LED color',
               value: _overrideColor,
               onChanged: _busy ? null : _onOverrideChanged,
             ),

@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNTabBarRouteObserver;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
+import 'package:open_wearable/widgets/common/app_window_title_bar.dart';
+import 'package:open_wearable/models/app_upgrade_registry.dart';
 import 'package:open_wearable/models/log_file_manager.dart';
 import 'package:open_wearable/models/wearable_connector.dart';
 import 'package:open_wearable/theme/app_theme.dart';
@@ -14,6 +18,9 @@ import 'package:open_wearable/view_models/sensor_recorder_provider_facade.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/devices/device_detail/device_detail_page.dart';
 import 'package:open_wearable/widgets/home_page.dart';
+import 'package:open_wearable/widgets/settings/settings_page.dart';
+import 'package:open_wearable/widgets/updates/app_upgrade_history_page.dart';
+import 'package:open_wearable/widgets/updates/app_upgrade_page.dart';
 import 'package:provider/provider.dart';
 import 'package:pub_semver/pub_semver.dart' as semver;
 
@@ -47,6 +54,7 @@ class _AppStorePreviewAppState extends State<AppStorePreviewApp> {
     super.initState();
     _wearable = AppStorePreviewWearable();
     _router = GoRouter(
+      observers: [CNTabBarRouteObserver()],
       routes: [
         GoRoute(
           path: '/',
@@ -67,6 +75,10 @@ class _AppStorePreviewAppState extends State<AppStorePreviewApp> {
         ),
         GoRoute(
           path: '/view',
+          redirect: (_, __) => '/sensors/live-data',
+        ),
+        GoRoute(
+          path: '/sensors/live-data',
           builder: (_, state) {
             final view = state.extra;
             return view is Widget
@@ -74,6 +86,25 @@ class _AppStorePreviewAppState extends State<AppStorePreviewApp> {
                 : const HomePage(
                     initialSectionIndex: 2,
                   );
+          },
+        ),
+        GoRoute(
+          path: '/sensors/general-settings',
+          redirect: (_, __) => '/settings/general',
+        ),
+        GoRoute(
+          path: '/settings/about',
+          builder: (_, __) => const AboutPage(),
+        ),
+        GoRoute(
+          path: '/settings/whats-new',
+          builder: (_, state) {
+            final version = state.uri.queryParameters['version'];
+            final highlight =
+                version == null ? null : AppUpgradeRegistry.forVersion(version);
+            return highlight == null
+                ? const AppUpgradeHistoryPage()
+                : AppUpgradePage(highlight: highlight);
           },
         ),
         GoRoute(
@@ -130,6 +161,7 @@ class _AppStorePreviewAppState extends State<AppStorePreviewApp> {
         themeMode: ThemeMode.light,
         localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
         routerConfig: _router,
+        builder: (context, child) => AppWindowTitleBar.root(child: child!),
       ),
     );
   }

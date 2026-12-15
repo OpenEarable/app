@@ -1,5 +1,8 @@
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNButton, CNButtonConfig, CNButtonStyle, CNSlider;
 import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
+import 'package:open_wearable/widgets/common/native_apple_controls.dart';
 
 const double _gainSliderMinDb = -69.0;
 const double _gainSliderMaxDb = 24.0;
@@ -134,39 +137,68 @@ class _MicrophoneGainControlsState extends State<MicrophoneGainControls> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _loading || _writing ? null : _resetToDefault,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                  ),
-                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                  label: const Text('Reset'),
-                ),
+                child: supportsNativeAppleControls(context)
+                    ? CNButton(
+                        label: 'Reset',
+                        customIcon: Icons.restart_alt_rounded,
+                        enabled: !_loading && !_writing,
+                        onPressed:
+                            _loading || _writing ? null : _resetToDefault,
+                        config: const CNButtonConfig(
+                          style: CNButtonStyle.bordered,
+                          minHeight: 48,
+                        ),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed:
+                            _loading || _writing ? null : _resetToDefault,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                        ),
+                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                        label: const Text('Reset'),
+                      ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: _loading || _writing ? null : _toggleMute,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    backgroundColor: _muted
-                        ? colorScheme.errorContainer
-                        : Colors.transparent,
-                    foregroundColor: _muted
-                        ? colorScheme.onErrorContainer
-                        : colorScheme.onSurfaceVariant,
-                    side: BorderSide(
-                      color: _muted
-                          ? Colors.transparent
-                          : colorScheme.outlineVariant,
-                    ),
-                  ),
-                  icon: Icon(
-                    _muted ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                    size: 18,
-                  ),
-                  label: Text(_muted ? 'Unmute' : 'Mute'),
-                ),
+                child: supportsNativeAppleControls(context)
+                    ? CNButton(
+                        label: _muted ? 'Unmute' : 'Mute',
+                        customIcon: _muted
+                            ? Icons.volume_up_rounded
+                            : Icons.volume_off_rounded,
+                        enabled: !_loading && !_writing,
+                        onPressed: _loading || _writing ? null : _toggleMute,
+                        tint: _muted ? colorScheme.error : null,
+                        config: const CNButtonConfig(
+                          style: CNButtonStyle.bordered,
+                          minHeight: 48,
+                        ),
+                      )
+                    : FilledButton.tonalIcon(
+                        onPressed: _loading || _writing ? null : _toggleMute,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          backgroundColor: _muted
+                              ? colorScheme.errorContainer
+                              : Colors.transparent,
+                          foregroundColor: _muted
+                              ? colorScheme.onErrorContainer
+                              : colorScheme.onSurfaceVariant,
+                          side: BorderSide(
+                            color: _muted
+                                ? Colors.transparent
+                                : colorScheme.outlineVariant,
+                          ),
+                        ),
+                        icon: Icon(
+                          _muted
+                              ? Icons.volume_up_rounded
+                              : Icons.volume_off_rounded,
+                          size: 18,
+                        ),
+                        label: Text(_muted ? 'Unmute' : 'Mute'),
+                      ),
               ),
             ],
           ),
@@ -593,23 +625,36 @@ class _GainSlider extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 12,
-              ),
-            ),
-            child: Slider.adaptive(
-              min: _gainSliderMinDb,
-              max: _gainSliderMaxDb,
-              divisions: _gainSliderDivisions,
-              value: sliderValue,
-              label: _formatDb(sliderValue),
-              onChanged: enabled ? onChanged : null,
-              onChangeEnd: enabled ? onChangeEnd : null,
-            ),
-          ),
+          child: supportsNativeAppleControls(context)
+              ? CNSlider(
+                  semanticLabel: '$label microphone gain',
+                  min: _gainSliderMinDb,
+                  max: _gainSliderMaxDb,
+                  step: (_gainSliderMaxDb - _gainSliderMinDb) /
+                      _gainSliderDivisions,
+                  value: sliderValue,
+                  enabled: enabled,
+                  onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
+                  seekOnTap: true,
+                )
+              : SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                  ),
+                  child: Slider.adaptive(
+                    min: _gainSliderMinDb,
+                    max: _gainSliderMaxDb,
+                    divisions: _gainSliderDivisions,
+                    value: sliderValue,
+                    label: _formatDb(sliderValue),
+                    onChanged: enabled ? onChanged : null,
+                    onChangeEnd: enabled ? onChangeEnd : null,
+                  ),
+                ),
         ),
         SizedBox(
           width: 58,

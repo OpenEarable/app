@@ -43,6 +43,7 @@ class AppUpgradePage extends StatelessWidget {
           ),
         ),
         child: SafeArea(
+          bottom: false,
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
               final bool useTwoColumns = constraints.maxWidth >= 980;
@@ -57,7 +58,12 @@ class AppUpgradePage extends StatelessWidget {
                     ),
                   ),
                   ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      20,
+                      20,
+                      28 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     children: <Widget>[
                       Align(
                         alignment: Alignment.centerRight,
