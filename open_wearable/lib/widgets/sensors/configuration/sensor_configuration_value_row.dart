@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show setEquals;
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/view_models/sensor_configuration_provider.dart';
 import 'package:open_wearable/widgets/sensors/configuration/sensor_configuration_detail_view.dart';
@@ -182,14 +181,12 @@ class SensorConfigurationValueRow extends StatelessWidget {
     BuildContext context,
     SensorConfigurationProvider sensorConfigNotifier,
   ) {
-    showPlatformModalSheet<void>(
+    showModalBottomSheet<void>(
       context: context,
-      material: MaterialModalSheetData(
-        isScrollControlled: true,
-        showDragHandle: true,
-        isDismissible: true,
-        enableDrag: true,
-      ),
+      isScrollControlled: true,
+      showDragHandle: true,
+      isDismissible: true,
+      enableDrag: true,
       builder: (modalContext) {
         return ChangeNotifierProvider.value(
           value: sensorConfigNotifier,

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:open_wearable/apps/posture_tracker/view_model/posture_tracker_view_model.dart';
 import 'package:open_wearable/widgets/sensors/sensor_page_spacing.dart';
 import 'package:provider/provider.dart';
@@ -55,8 +56,8 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(title: const Text('Posture Tracker Settings')),
+    return Scaffold(
+      appBar: AppNavigationBar(title: const Text('Posture Tracker Settings')),
       body: ChangeNotifierProvider<PostureTrackerViewModel>.value(
         value: _viewModel,
         builder: (context, child) => Consumer<PostureTrackerViewModel>(
@@ -132,7 +133,7 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                       ),
                     ),
-                    PlatformSwitch(
+                    Switch.adaptive(
                       value:
                           postureTrackerViewModel.badPostureSettings.isActive,
                       onChanged: (value) {
@@ -206,7 +207,7 @@ class _SettingsViewState extends State<SettingsView> {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: PlatformElevatedButton(
+                  child: ElevatedButton(
                     onPressed: postureTrackerViewModel.isTracking
                         ? _calibrateAndClose
                         : postureTrackerViewModel.isAvailable
@@ -246,7 +247,7 @@ class _SettingsViewState extends State<SettingsView> {
         const SizedBox(width: 10),
         SizedBox(
           width: 92,
-          child: TextField(
+          child: AppTextField(
             controller: controller,
             textAlign: TextAlign.end,
             keyboardType: TextInputType.number,

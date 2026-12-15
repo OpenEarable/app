@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/models/permissions_helper.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -148,17 +149,17 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
             .toList()
         : allAvailableDevices;
 
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('Connect Devices'),
-        trailingActions: [
+        actions: [
           const AppBarRecordingIndicator(),
-          PlatformIconButton(
+          IconButton(
             icon: _scanSnapshot.isScanning
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                   )
                 : const Icon(Icons.bluetooth_searching),
             onPressed: _scanSnapshot.isScanning
@@ -167,7 +168,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         onRefresh: () async {
           if (!_scanSnapshot.isScanning) {
             await _startScanningIfAllowed(clearPrevious: true);
@@ -194,7 +195,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                   subtitle: const Text(
                     'Allow Bluetooth and Location so the app can find and connect to your wearable.',
                   ),
-                  trailing: PlatformElevatedButton(
+                  trailing: ElevatedButton(
                     onPressed: _requestBlePermissions,
                     child: const Text('Enable'),
                   ),
@@ -214,7 +215,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                   subtitle: const Text(
                     'OpenWearables can record audio from the device microphone for synchronized audio data. Grant microphone access to enable this.',
                   ),
-                  trailing: PlatformElevatedButton(
+                  trailing: ElevatedButton(
                     onPressed: _requestMicPermission,
                     child: const Text('Enable'),
                   ),
@@ -275,14 +276,14 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
-                  child: PlatformListTile(
+                  child: ListTile(
                     leading: Icon(
                       isThisDevice ? Icons.smartphone : Icons.bluetooth,
                     ),
-                    title: PlatformText(
+                    title: Text(
                       _deviceName(device, isThisDevice: isThisDevice),
                     ),
-                    subtitle: PlatformText(device.id),
+                    subtitle: Text(device.id),
                     trailing: _buildTrailingWidget(device, onConnect: connect),
                     onTap:
                         _connectingDevices[device.id] == true ? null : connect,
@@ -290,7 +291,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                 );
               }),
             const SizedBox(height: 10),
-            PlatformElevatedButton(
+            ElevatedButton(
               onPressed: _scanSnapshot.isScanning
                   ? null
                   : () => _startScanningIfAllowed(clearPrevious: true),
@@ -301,7 +302,7 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                     const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                     )
                   else
                     const Icon(Icons.bluetooth_searching),
@@ -477,11 +478,12 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
 
   Future<void> _editDeviceNameFilterText() async {
     var editedText = _deviceNameFilterText;
-    final nextText = await showPlatformDialog<String>(
+    final nextText = await showAdaptiveDialog<String>(
       context: context,
-      builder: (dialogContext) => PlatformAlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Device name filter'),
-        content: TextFormField(
+        content: AppTextFormField(
           initialValue: editedText,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'Name contains'),
@@ -490,11 +492,11 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
           onFieldSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
         actions: [
-          PlatformDialogAction(
+          TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Cancel'),
           ),
-          PlatformDialogAction(
+          TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(editedText),
             child: const Text('Apply'),
           ),
@@ -526,10 +528,10 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
                 child: SizedBox(
                   height: 24,
                   width: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 ),
               )
-            : PlatformTextButton(
+            : TextButton(
                 onPressed: onConnect,
                 child: const Text('Connect'),
               ),
@@ -653,13 +655,14 @@ class _ConnectDevicesPageState extends State<ConnectDevicesPage> {
         'Failed to connect to device: ${device.name}, error: $message\n$stackTrace',
       );
       if (context.mounted) {
-        showPlatformDialog(
+        showAdaptiveDialog(
           context: context,
-          builder: (dialogContext) => PlatformAlertDialog(
+          barrierDismissible: true,
+          builder: (dialogContext) => AlertDialog.adaptive(
             title: const Text('Connection Error'),
             content: Text(message),
             actions: [
-              PlatformDialogAction(
+              TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text('OK'),
               ),

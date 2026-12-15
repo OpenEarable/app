@@ -1,8 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -38,13 +37,13 @@ class LogFilesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text('Log files'),
-        trailingActions: <Widget>[
-          PlatformIconButton(
+        actions: <Widget>[
+          IconButton(
             padding: EdgeInsets.zero,
-            icon: Icon(context.platformIcons.delete),
+            icon: Icon(Icons.delete),
             onPressed: () async {
               final manager = context.read<LogFileManager>();
 
@@ -53,22 +52,20 @@ class LogFilesScreen extends StatelessWidget {
 
               if (!context.mounted) return;
 
-              final confirmed = await showPlatformDialog<bool>(
+              final confirmed = await showAdaptiveDialog<bool>(
                 context: context,
-                builder: (ctx) => PlatformAlertDialog(
+                barrierDismissible: true,
+                builder: (ctx) => AlertDialog.adaptive(
                   title: const Text('Clear all logs?'),
                   content: const Text(
                     'This will permanently delete all log files.',
                   ),
                   actions: [
-                    PlatformDialogAction(
+                    TextButton(
                       child: const Text('Cancel'),
                       onPressed: () => Navigator.of(ctx).pop(false),
                     ),
-                    PlatformDialogAction(
-                      cupertino: (_, __) =>
-                          CupertinoDialogActionData(isDefaultAction: true),
-                      material: (_, __) => MaterialDialogActionData(),
+                    TextButton(
                       child: const Text('Delete'),
                       onPressed: () => Navigator.of(ctx).pop(true),
                     ),
@@ -92,7 +89,7 @@ class LogFilesScreen extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
-                    child: PlatformCircularProgressIndicator(),
+                    child: CircularProgressIndicator.adaptive(),
                   );
                 }
 
@@ -125,90 +122,48 @@ class LogFilesScreen extends StatelessWidget {
                     final subtitle =
                         '${modified.toLocal().toIso8601String()} • $size';
 
-                    return PlatformListTile(
-                      title: Text(file.path.split(Platform.pathSeparator).last),
+                    final fileName = file.path.split(Platform.pathSeparator).last;
+                    return ListTile(
+                      title: Text(fileName),
                       subtitle: Text(subtitle),
-                      leading: Icon(Icons.insert_drive_file),
-                      trailing: PlatformIconButton(
+                      leading: const Icon(Icons.insert_drive_file),
+                      trailing: PopupMenuButton<_LogFileAction>(
                         padding: EdgeInsets.zero,
-                        icon: Icon(Icons.more_vert),
-                        onPressed: () => _showFileActionsSheet(
-                          context,
-                          file,
-                          manager,
-                          subtitle,
-                        ),
+                        icon: const Icon(Icons.more_vert),
+                        tooltip: 'Actions for $fileName',
+                        position: PopupMenuPosition.under,
+                        onSelected: (action) async {
+                          switch (action) {
+                            case _LogFileAction.share:
+                              await _shareFile(file);
+                            case _LogFileAction.delete:
+                              await manager.deleteLogFile(file);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: _LogFileAction.share,
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(Icons.ios_share),
+                              title: Text('Share'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: _LogFileAction.delete,
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(Icons.delete),
+                              title: Text('Delete'),
+                            ),
+                          ),
+                        ],
                       ),
                       onTap: () => context.push(
                         '/view',
                         extra: LogFileDetailScreen(file: file),
                       ),
                     );
-                    // PlatformWidget(
-                    //   material: (_, __) => ListTile(
-                    //     leading: const Icon(Icons.insert_drive_file),
-                    //     title: Text(file.path.split('/').last),
-                    //     subtitle: Text(subtitle),
-                    //     onTap: () => _shareFile(file),
-                    //     trailing: IconButton(
-                    //       icon: const Icon(Icons.more_vert),
-                    //       onPressed: () => _showFileActionsSheet(
-                    //         context,
-                    //         file,
-                    //         manager,
-                    //         subtitle,
-                    //       ),
-                    //     ),
-                    //   ),
-                    //   cupertino: (_, __) => GestureDetector(
-                    //     onTap: () => _shareFile(file),
-                    //     child: Container(
-                    //       padding: const EdgeInsets.symmetric(
-                    //         horizontal: 16,
-                    //         vertical: 12,
-                    //       ),
-                    //       child: Row(
-                    //         children: [
-                    //           const Icon(CupertinoIcons.doc_plaintext),
-                    //           const SizedBox(width: 12),
-                    //           Expanded(
-                    //             child: Column(
-                    //               crossAxisAlignment: CrossAxisAlignment.start,
-                    //               children: [
-                    //                 Text(
-                    //                   file.path.split('/').last,
-                    //                   style: const TextStyle(
-                    //                     fontSize: 16,
-                    //                     fontWeight: FontWeight.w500,
-                    //                   ),
-                    //                   overflow: TextOverflow.ellipsis,
-                    //                 ),
-                    //                 const SizedBox(height: 4),
-                    //                 Text(
-                    //                   subtitle,
-                    //                   style: const TextStyle(
-                    //                     fontSize: 12,
-                    //                     color: CupertinoColors.systemGrey,
-                    //                   ),
-                    //                 ),
-                    //               ],
-                    //             ),
-                    //           ),
-                    //           PlatformIconButton(
-                    //             padding: EdgeInsets.zero,
-                    //             icon: Icon(context.platformIcons.ellipsis),
-                    //             onPressed: () => _showFileActionsSheet(
-                    //               context,
-                    //               file,
-                    //               manager,
-                    //               subtitle,
-                    //             ),
-                    //           ),
-                    //         ],
-                    //       ),
-                    //     ),
-                    //   ),
-                    // );
                   },
                 );
               },
@@ -218,65 +173,7 @@ class LogFilesScreen extends StatelessWidget {
       ),
     );
   }
-
-  void _showFileActionsSheet(
-    BuildContext context,
-    File file,
-    LogFileManager manager,
-    String subtitle,
-  ) {
-    showPlatformModalSheet(
-      context: context,
-      builder: (ctx) => PlatformWidget(
-        material: (_, __) => SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.ios_share),
-                title: const Text('Share'),
-                subtitle: Text(subtitle),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await _shareFile(file);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete),
-                title: const Text('Delete'),
-                onTap: () async {
-                  Navigator.of(ctx).pop();
-                  await manager.deleteLogFile(file);
-                },
-              ),
-            ],
-          ),
-        ),
-        cupertino: (_, __) => CupertinoActionSheet(
-          title: Text(file.path.split('/').last),
-          message: Text(subtitle),
-          actions: [
-            CupertinoActionSheetAction(
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                await _shareFile(file);
-              },
-              child: const Text('Share'),
-            ),
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () async {
-                Navigator.of(ctx).pop();
-                await manager.deleteLogFile(file);
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-        ),
-      ),
-    );
-  }
 }
+
+/// Commands available for a single log file.
+enum _LogFileAction { share, delete }

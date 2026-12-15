@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
   static const Color _brand = Color(0xFF9A6F6B);
@@ -52,6 +53,12 @@ class AppTheme {
     const switchGreen = Color(0xFF2E7D32);
     final base = ThemeData(
       useMaterial3: true,
+      // Adaptive controls should keep their Material appearance in browsers.
+      platform: kIsWeb &&
+              (defaultTargetPlatform == TargetPlatform.iOS ||
+                  defaultTargetPlatform == TargetPlatform.macOS)
+          ? TargetPlatform.android
+          : null,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBackgroundColor,
       canvasColor: scaffoldBackgroundColor,

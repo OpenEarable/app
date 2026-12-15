@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/view_models/sensor_data_provider.dart';
@@ -116,18 +115,18 @@ class _SensorPageState extends State<SensorPage>
           ),
         );
 
-        return PlatformScaffold(
+        return Scaffold(
           body: NestedScrollView(
             headerSliverBuilder:
                 (BuildContext context, bool innerBoxIsScrolled) {
               return [
                 SliverAppBar(
-                  title: PlatformText("Sensors"),
+                  title: Text("Sensors"),
                   actions: [
                     const AppBarRecordingIndicator(),
                     const ConnectorActivityIndicator(),
-                    PlatformIconButton(
-                      icon: Icon(context.platformIcons.bluetooth),
+                    IconButton(
+                      icon: Icon(Icons.bluetooth),
                       onPressed: () {
                         context.push('/connect-devices');
                       },
@@ -148,7 +147,7 @@ class _SensorPageState extends State<SensorPage>
                           children: [
                             const RecordingActivityIndicator(size: 14),
                             const SizedBox(width: 4),
-                            PlatformText('Recorder'),
+                            Text('Recorder'),
                           ],
                         ),
                       ),

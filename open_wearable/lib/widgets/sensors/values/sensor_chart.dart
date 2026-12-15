@@ -2,9 +2,8 @@ import 'dart:collection';
 import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:open_wearable/models/app_shutdown_settings.dart';
 import 'package:open_wearable/view_models/sensor_configuration_provider.dart';
@@ -12,6 +11,7 @@ import 'package:open_wearable/view_models/sensor_data_provider.dart';
 import 'package:open_wearable/view_models/wearables_provider.dart';
 import 'package:open_wearable/widgets/sensors/values/live_data_graph_settings.dart';
 import 'package:provider/provider.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
 
 part 'sensor_chart/axis_channel_chip.dart';
 part 'sensor_chart/axis_configuration_sheet.dart';
@@ -199,7 +199,7 @@ class _SensorChartState extends State<SensorChart> {
         leftTitles: AxisTitles(
           axisNameWidget: leftUnit.isEmpty
               ? null
-              : PlatformText(
+              : Text(
                   leftUnit,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -449,14 +449,12 @@ class _SensorChartState extends State<SensorChart> {
       });
     }
 
-    showPlatformModalSheet<void>(
+    showModalBottomSheet<void>(
       context: context,
-      material: MaterialModalSheetData(
-        isScrollControlled: true,
-        showDragHandle: true,
-        isDismissible: true,
-        enableDrag: true,
-      ),
+      isScrollControlled: true,
+      showDragHandle: true,
+      isDismissible: true,
+      enableDrag: true,
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {

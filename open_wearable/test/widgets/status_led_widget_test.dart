@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/widgets/devices/device_detail/rgb_control.dart';
@@ -36,16 +36,25 @@ class TestLed implements StatusLed, RgbLed, LedStateReader {
 }
 
 void main() {
-  Future<void> open(WidgetTester tester, TestLed led,
-      {bool readback = true,}) async {
-    await tester.pumpWidget(MaterialApp(
+  Future<void> open(
+    WidgetTester tester,
+    TestLed led, {
+    bool readback = true,
+    TargetPlatform platform = TargetPlatform.android,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: platform),
         home: Scaffold(
-            body: StatusLEDControlWidget(
-      key: UniqueKey(),
-      statusLED: led,
-      rgbLed: led,
-      stateReader: readback ? led : null,
-    ),),),);
+          body: StatusLEDControlWidget(
+            key: UniqueKey(),
+            statusLED: led,
+            rgbLed: led,
+            stateReader: readback ? led : null,
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -75,12 +84,18 @@ void main() {
   testWidgets('black override keeps the color picker usable until reopening',
       (tester) async {
     final led = TestLed()..status = true;
-    await open(tester, led);
+    await open(tester, led, platform: TargetPlatform.iOS);
     await tester.tap(find.byType(Switch).last);
     await tester.pumpAndSettle();
     expect(switches(tester), [false, true]);
     expect(find.byType(RgbControlView), findsOneWidget);
-    await open(tester, led);
+    await tester.tap(find.text('Color'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a color for the RGB LED'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await open(tester, led, platform: TargetPlatform.iOS);
     expect(switches(tester), [true, false]);
   });
 

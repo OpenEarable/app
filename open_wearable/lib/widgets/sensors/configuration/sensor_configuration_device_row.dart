@@ -1,6 +1,4 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
 import 'package:open_wearable/view_models/sensor_configuration_storage.dart';
@@ -54,7 +52,7 @@ class _SensorConfigurationDeviceRowState
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
     _profileScopeMatchFuture = _resolveProfileScopeMatch();
-    _content = const [Center(child: CircularProgressIndicator())];
+    _content = const [Center(child: CircularProgressIndicator.adaptive())];
     _updateContent();
   }
 
@@ -106,7 +104,7 @@ class _SensorConfigurationDeviceRowState
                     children: [
                       Flexible(
                         fit: FlexFit.loose,
-                        child: PlatformText(
+                        child: Text(
                           title,
                           style: Theme.of(context)
                               .textTheme
@@ -317,15 +315,16 @@ class _SensorConfigurationDeviceRowState
       return false;
     }
 
-    await showPlatformDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => PlatformAlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Profile mismatch'),
         content: Text(
           'Profile "$profileTitle" no longer matches this device name/firmware and cannot be used.',
         ),
         actions: [
-          PlatformDialogAction(
+          TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('OK'),
           ),
@@ -407,7 +406,7 @@ class _SensorConfigurationDeviceRowState
   Future<void> _buildProfilesTabContent() async {
     if (!mounted) return;
     setState(() {
-      _content = const [Center(child: CircularProgressIndicator())];
+      _content = const [Center(child: CircularProgressIndicator.adaptive())];
     });
 
     final scopeFuture = _profileScopeMatchFuture;
@@ -579,25 +578,45 @@ class _SensorConfigurationDeviceRowState
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: DecoratedBox(
                 decoration: tileDecoration ?? const BoxDecoration(),
-                child: PlatformListTile(
+                child: ListTile(
                   leading: Icon(
                     Icons.view_list_rounded,
                     color: state == ProfileApplicationState.none
                         ? colorScheme.onSurfaceVariant
                         : stateColor,
                   ),
-                  title: PlatformText(title, style: titleStyle),
-                  subtitle: PlatformText(subtitle),
+                  title: Text(title, style: titleStyle),
+                  subtitle: Text(subtitle),
                   onTap: () => _loadProfile(key: key, title: title),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (state != ProfileApplicationState.none)
                         ProfileApplicationBadge(state: state),
-                      PlatformIconButton(
+                      PopupMenuButton<_ProfileActionItem>(
                         icon: const Icon(Icons.more_horiz),
-                        onPressed: () =>
-                            _showProfileActions(key: key, title: title),
+                        tooltip: 'Actions for $title',
+                        position: PopupMenuPosition.under,
+                        onSelected: (action) async {
+                          if (mounted) await action.onPressed();
+                        },
+                        itemBuilder: (context) => [
+                          for (final action in _buildProfileActions(
+                            key: key,
+                            title: title,
+                            isBuiltIn: isBuiltIn,
+                          ))
+                            PopupMenuItem(
+                              value: action,
+                              child: Row(
+                                children: [
+                                  Icon(action.icon),
+                                  const SizedBox(width: 12),
+                                  Flexible(child: Text(action.label)),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -665,9 +684,10 @@ class _SensorConfigurationDeviceRowState
     final hasPairedValues =
         pairedResult == null || pairedResult.hasRestoredValues;
     if (!hasPrimaryValues || !hasPairedValues) {
-      await showPlatformDialog<void>(
+      await showAdaptiveDialog<void>(
         context: context,
-        builder: (dialogContext) => PlatformAlertDialog(
+        barrierDismissible: true,
+        builder: (dialogContext) => AlertDialog.adaptive(
           title: const Text('Profile error'),
           content: Text(
             pairedResult == null
@@ -675,7 +695,7 @@ class _SensorConfigurationDeviceRowState
                 : 'Profile "$title" could not be restored on both paired devices.',
           ),
           actions: [
-            PlatformDialogAction(
+            TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('OK'),
             ),
@@ -781,53 +801,6 @@ class _SensorConfigurationDeviceRowState
     _updateContent();
   }
 
-  void _showProfileActions({required String key, required String title}) {
-    final isBuiltIn = _isBuiltInProfileKey(key);
-    final actions = _buildProfileActions(
-      key: key,
-      title: title,
-      isBuiltIn: isBuiltIn,
-    );
-    showPlatformModalSheet<void>(
-      context: context,
-      builder: (sheetContext) => PlatformWidget(
-        material: (_, __) => SafeArea(
-          child: Wrap(
-            children: [
-              for (final action in actions)
-                ListTile(
-                  leading: Icon(action.icon),
-                  title: Text(action.label),
-                  onTap: () => _runProfileActionFromSheet(
-                    sheetContext: sheetContext,
-                    action: action,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        cupertino: (_, __) => CupertinoActionSheet(
-          title: Text(title),
-          actions: [
-            for (final action in actions)
-              CupertinoActionSheetAction(
-                isDestructiveAction: action.isDestructive,
-                onPressed: () => _runProfileActionFromSheet(
-                  sheetContext: sheetContext,
-                  action: action,
-                ),
-                child: Text(action.label),
-              ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(sheetContext).pop(),
-            child: const Text('Cancel'),
-          ),
-        ),
-      ),
-    );
-  }
-
   List<_ProfileActionItem> _buildProfileActions({
     required String key,
     required String title,
@@ -854,18 +827,9 @@ class _SensorConfigurationDeviceRowState
         _ProfileActionItem(
           label: 'Delete',
           icon: Icons.delete,
-          isDestructive: true,
           onPressed: () => _deleteProfile(key: key, title: title),
         ),
     ];
-  }
-
-  Future<void> _runProfileActionFromSheet({
-    required BuildContext sheetContext,
-    required _ProfileActionItem action,
-  }) async {
-    Navigator.of(sheetContext).pop();
-    await action.onPressed();
   }
 
   Future<void> _viewProfileDetails({
@@ -947,7 +911,7 @@ class _SensorConfigurationDeviceRowState
     }).toList()
       ..sort((a, b) => a.configName.compareTo(b.configName));
 
-    await showPlatformModalSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: SizedBox(
@@ -1121,17 +1085,18 @@ class _SensorConfigurationDeviceRowState
   }
 
   Future<bool> _confirmDelete(String title) async {
-    final bool? confirmed = await showPlatformDialog<bool>(
+    final bool? confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => PlatformAlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Delete profile?'),
         content: Text('Delete "$title" permanently?'),
         actions: [
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Delete'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -1142,19 +1107,20 @@ class _SensorConfigurationDeviceRowState
   }
 
   Future<bool> _confirmOverwrite(String title) async {
-    final bool? confirmed = await showPlatformDialog<bool>(
+    final bool? confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => PlatformAlertDialog(
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: const Text('Overwrite profile?'),
         content: Text(
           'Replace profile "$title" with current settings from this device?',
         ),
         actions: [
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
-          PlatformDialogAction(
+          TextButton(
             child: const Text('Overwrite'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -1181,13 +1147,11 @@ class _SensorConfigurationDeviceRowState
 class _ProfileActionItem {
   final String label;
   final IconData icon;
-  final bool isDestructive;
   final Future<void> Function() onPressed;
 
   const _ProfileActionItem({
     required this.label,
     required this.icon,
     required this.onPressed,
-    this.isDestructive = false,
   });
 }

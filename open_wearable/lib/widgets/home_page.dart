@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoButton, CupertinoTabBar, CupertinoTheme;
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_wearable/apps/widgets/apps_page.dart';
 import 'package:open_wearable/widgets/devices/devices_page.dart';
@@ -27,7 +28,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final PlatformTabController _tabController;
   late final SensorPageController _sensorPageController;
   late final List<_HomeDestination> _destinations;
   late final List<Widget> _sections;
@@ -43,12 +43,9 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
-    final initialIndex = _normalizeSectionIndex(widget.initialSectionIndex);
-    _selectedIndex = initialIndex;
+    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
 
-    _tabController = PlatformTabController(initialIndex: initialIndex);
     _sensorPageController = SensorPageController();
-    _tabController.addListener(_syncSelectedIndex);
 
     _destinations = const [
       _HomeDestination(
@@ -103,47 +100,106 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    final nextIndex = _normalizeSectionIndex(widget.initialSectionIndex);
-    if (_selectedIndex != nextIndex) {
-      _selectedIndex = nextIndex;
-    }
-    _tabController.setIndex(context, nextIndex);
-  }
-
-  @override
-  void dispose() {
-    _tabController.removeListener(_syncSelectedIndex);
-    _tabController.dispose();
-    super.dispose();
+    _selectedIndex = _normalizeSectionIndex(widget.initialSectionIndex);
   }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final platform = Theme.of(context).platform;
+        final useCupertino =
+            platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
         if (constraints.maxWidth >= _largeScreenBreakpoint) {
+          if (useCupertino) return _buildCupertinoSidebar(context);
           return _buildLargeScreenLayout(context);
         }
-        return _buildCompactLayout(context);
+        return _buildCompactLayout(useCupertino: useCupertino);
       },
     );
   }
 
-  Widget _buildCompactLayout(BuildContext context) {
-    return PlatformTabScaffold(
-      tabController: _tabController,
-      items: _destinations
-          .map(
-            (destination) => BottomNavigationBarItem(
-              icon: Icon(destination.icon),
-              activeIcon: Icon(destination.selectedIcon),
-              label: destination.title,
+  /// Builds compact navigation while keeping the same set of mounted pages.
+  Widget _buildCompactLayout({required bool useCupertino}) {
+    return Scaffold(
+      body: _buildSections(),
+      bottomNavigationBar: useCupertino
+          ? CupertinoTabBar(
+              currentIndex: _selectedIndex,
+              onTap: _selectSection,
+              items: [
+                for (final destination in _destinations)
+                  BottomNavigationBarItem(
+                    icon: Icon(destination.icon),
+                    activeIcon: Icon(destination.selectedIcon),
+                    label: destination.title,
+                  ),
+              ],
+            )
+          : NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _selectSection,
+              destinations: [
+                for (final destination in _destinations)
+                  NavigationDestination(
+                    icon: Icon(destination.icon),
+                    selectedIcon: Icon(destination.selectedIcon),
+                    label: destination.title,
+                  ),
+              ],
             ),
-          )
-          .toList(),
-      bodyBuilder: (context, index) => IndexedStack(
-        index: index,
-        children: _sections,
+    );
+  }
+
+  /// Builds a labeled Apple sidebar for wide windows and tablets.
+  Widget _buildCupertinoSidebar(BuildContext context) {
+    final theme = CupertinoTheme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 200,
+              child: ColoredBox(
+                color: theme.barBackgroundColor,
+                child: ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(8, 8, 8, 16),
+                      child: _AppRailLogo(extended: true),
+                    ),
+                    for (final (index, destination) in _destinations.indexed)
+                      Semantics(
+                        selected: _selectedIndex == index,
+                        child: CupertinoButton(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          foregroundColor: theme.textTheme.textStyle.color,
+                          color: _selectedIndex == index
+                              ? theme.primaryColor.withValues(alpha: 0.15)
+                              : null,
+                          onPressed: () => _selectSection(index),
+                          child: Row(
+                            children: [
+                              Icon(
+                                _selectedIndex == index
+                                    ? destination.selectedIcon
+                                    : destination.icon,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(child: Text(destination.title)),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: _buildSections()),
+          ],
+        ),
       ),
     );
   }
@@ -151,13 +207,13 @@ class _HomePageState extends State<HomePage> {
   Widget _buildLargeScreenLayout(BuildContext context) {
     final bool useExtendedRail = MediaQuery.of(context).size.width >= 1280;
 
-    return PlatformScaffold(
+    return Scaffold(
       body: SafeArea(
         child: Row(
           children: [
             NavigationRail(
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => _selectSection(context, index),
+              onDestinationSelected: _selectSection,
               labelType: useExtendedRail ? null : NavigationRailLabelType.all,
               extended: useExtendedRail,
               leading: Padding(
@@ -175,34 +231,25 @@ class _HomePageState extends State<HomePage> {
                   .toList(),
             ),
             const VerticalDivider(width: 1),
-            Expanded(
-              child: IndexedStack(
-                index: _selectedIndex,
-                children: _sections,
-              ),
-            ),
+            Expanded(child: _buildSections()),
           ],
         ),
       ),
     );
   }
 
-  void _syncSelectedIndex() {
-    if (!mounted) return;
-    final int controllerIndex = _tabController.index(context);
-    if (_selectedIndex != controllerIndex) {
-      setState(() {
-        _selectedIndex = controllerIndex;
-      });
-    }
-  }
+  /// Keeps inactive sections mounted so tab switches preserve their state.
+  Widget _buildSections() => IndexedStack(
+        index: _selectedIndex,
+        children: _sections,
+      );
 
   void _jumpToSection(int index) {
     if (!mounted) return;
-    _selectSection(context, index);
+    _selectSection(index);
   }
 
-  void _selectSection(BuildContext context, int index) {
+  void _selectSection(int index) {
     if (index < 0 || index >= _sections.length) return;
 
     if (_selectedIndex != index) {
@@ -210,7 +257,6 @@ class _HomePageState extends State<HomePage> {
         _selectedIndex = index;
       });
     }
-    _tabController.setIndex(context, index);
   }
 
   void _openConnectDevices() {
@@ -220,7 +266,7 @@ class _HomePageState extends State<HomePage> {
 
   void _openSensorsTab(int tabIndex) {
     if (!mounted) return;
-    _selectSection(context, _sensorsIndex);
+    _selectSection(_sensorsIndex);
     _sensorPageController.openTab(tabIndex);
   }
 
@@ -282,9 +328,12 @@ class _AppRailLogo extends StatelessWidget {
       children: [
         icon,
         const SizedBox(width: 12),
-        Text(
-          'OpenWearables',
-          style: Theme.of(context).textTheme.titleMedium,
+        Flexible(
+          child: Text(
+            'OpenWearables',
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
       ],
     );

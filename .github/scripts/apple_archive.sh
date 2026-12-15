@@ -23,7 +23,6 @@ printf 'Building %s from %s as %s\n' "$platform" "$(git rev-parse HEAD)" "$build
 config_args=("$platform" --release --config-only --build-number="$build_number")
 if [[ "$platform" == ios ]]; then config_args+=(--no-codesign); fi
 flutter build "${config_args[@]}"
-(cd "$platform" && pod install)
 
 signing_args=(CODE_SIGNING_ALLOWED=NO)
 if [[ "$platform" == macos ]]; then

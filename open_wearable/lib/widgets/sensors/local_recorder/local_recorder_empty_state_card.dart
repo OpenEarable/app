@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LocalRecorderEmptyStateCard extends StatelessWidget {
   const LocalRecorderEmptyStateCard({super.key});

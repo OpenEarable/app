@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/log_file_manager.dart';
@@ -123,28 +122,14 @@ class _AppStorePreviewAppState extends State<AppStorePreviewApp> {
         ),
         ChangeNotifierProvider.value(value: widget.logFileManager),
       ],
-      child: PlatformProvider(
-        settings: PlatformSettingsData(
-          platformStyle: const PlatformStyleData(
-            ios: PlatformStyle.Material,
-            macos: PlatformStyle.Material,
-          ),
-        ),
-        builder: (context) => PlatformTheme(
-          materialLightTheme: AppTheme.lightTheme(),
-          materialDarkTheme: AppTheme.darkTheme(),
-          themeMode: ThemeMode.light,
-          builder: (context) => PlatformApp.router(
-            title: 'OpenWearables',
-            debugShowCheckedModeBanner: false,
-            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              DefaultMaterialLocalizations.delegate,
-              DefaultWidgetsLocalizations.delegate,
-              DefaultCupertinoLocalizations.delegate,
-            ],
-            routerConfig: _router,
-          ),
-        ),
+      child: MaterialApp.router(
+        title: 'OpenWearables',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme(),
+        darkTheme: AppTheme.darkTheme(),
+        themeMode: ThemeMode.light,
+        localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
+        routerConfig: _router,
       ),
     );
   }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'edge_ml_upload_dialog.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_wearable/widgets/recording_activity_indicator.dart';
 import 'package:open_wearable/widgets/sensors/local_recorder/local_recorder_models.dart';
 import 'package:open_wearable/widgets/sensors/sensor_page_spacing.dart';

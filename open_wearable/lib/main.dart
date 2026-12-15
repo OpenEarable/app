@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart' hide logger;
 import 'package:universal_ble/universal_ble.dart';
@@ -168,23 +167,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     _unsupportedFirmwareSub =
         _wearablesProvider.unsupportedFirmwareStream.listen((evt) {
-      // No async/await here. No widget context usage either.
-      final nav = rootNavigatorKey.currentState;
-      if (nav == null || !mounted) return;
+      final navigatorContext = rootNavigatorKey.currentContext;
+      if (navigatorContext == null || !navigatorContext.mounted || !mounted) {
+        return;
+      }
 
-      // Push a dialog route via NavigatorState (no BuildContext from this widget)
-      nav.push(
-        DialogRoute<void>(
-          context: rootNavigatorKey
-              .currentContext!, // from navigator, not this widget
+      unawaited(
+        showAdaptiveDialog<void>(
+          context: navigatorContext,
           barrierDismissible: true,
-          builder: (_) => PlatformAlertDialog(
+          builder: (_) => AlertDialog.adaptive(
             title: const Text('Firmware unsupported'),
             content: getUnsupportedAlertText(evt),
             actions: <Widget>[
-              PlatformDialogAction(
-                cupertino: (_, __) =>
-                    CupertinoDialogActionData(isDefaultAction: true),
+              TextButton(
                 child: const Text('OK'),
                 // Close via navigator state; no widget context
                 onPressed: () => rootNavigatorKey.currentState?.pop(),
@@ -201,27 +197,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
       // Handle firmware update available events with a dialog
       if (event is NewFirmwareAvailableEvent) {
-        final nav = rootNavigatorKey.currentState;
-        if (nav == null || !mounted) return;
+        final navigatorContext = rootNavigatorKey.currentContext;
+        if (navigatorContext == null || !navigatorContext.mounted) return;
 
-        nav.push(
-          DialogRoute<void>(
-            context: rootNavigatorKey.currentContext!,
+        unawaited(
+          showAdaptiveDialog<void>(
+            context: navigatorContext,
             barrierDismissible: true,
-            builder: (dialogContext) => PlatformAlertDialog(
+            builder: (dialogContext) => AlertDialog.adaptive(
               title: const Text('Firmware Update Available'),
               content: Text(
                 'A newer firmware version (${event.latestVersion}) is available. You are using version ${event.currentVersion}.',
               ),
               actions: [
-                PlatformDialogAction(
-                  cupertino: (_, __) => CupertinoDialogActionData(),
+                TextButton(
                   child: const Text('Later'),
                   onPressed: () => rootNavigatorKey.currentState?.pop(),
                 ),
-                PlatformDialogAction(
-                  cupertino: (_, __) =>
-                      CupertinoDialogActionData(isDefaultAction: true),
+                TextButton(
                   child: const Text('Update Now'),
                   onPressed: () {
                     // Set the selected peripheral for firmware update
@@ -1007,29 +1000,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformProvider(
-      settings: PlatformSettingsData(
-        platformStyle: const PlatformStyleData(
-          ios: PlatformStyle.Material,
-          macos: PlatformStyle.Material,
-        ),
-      ),
-      builder: (context) => PlatformTheme(
-        materialLightTheme: AppTheme.lightTheme(),
-        materialDarkTheme: AppTheme.darkTheme(),
-        themeMode: ThemeMode.light,
-        builder: (context) => GlobalAppBannerOverlay(
-          child: PlatformApp.router(
-            routerConfig: router,
-            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              DefaultMaterialLocalizations.delegate,
-              DefaultWidgetsLocalizations.delegate,
-              DefaultCupertinoLocalizations.delegate,
-            ],
-            title: 'OpenWearables',
-          ),
-        ),
-      ),
+    return MaterialApp.router(
+      title: 'OpenWearables',
+      theme: AppTheme.lightTheme(),
+      darkTheme: AppTheme.darkTheme(),
+      themeMode: ThemeMode.light,
+      localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
+      routerConfig: router,
+      builder: (context, child) => GlobalAppBannerOverlay(child: child!),
     );
   }
 }

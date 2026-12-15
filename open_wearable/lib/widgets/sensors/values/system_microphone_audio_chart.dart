@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_earable_flutter/open_earable_flutter.dart';
 import 'package:open_wearable/models/audio_input_availability.dart';
 import 'package:open_wearable/models/device_name_formatter.dart';
@@ -76,7 +75,7 @@ class _SystemMicrophoneAudioChartState
                 Row(
                   children: [
                     Expanded(
-                      child: PlatformText(
+                      child: Text(
                         'SYSTEM MICROPHONE',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -94,7 +93,7 @@ class _SystemMicrophoneAudioChartState
                           children: [
                             if (audioHeaderInfo.deviceName != null)
                               Flexible(
-                                child: PlatformText(
+                                child: Text(
                                   audioHeaderInfo.deviceName!,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -533,7 +532,7 @@ class _AudioLevelChart extends StatelessWidget {
       ),
       titlesData: FlTitlesData(
         leftTitles: AxisTitles(
-          axisNameWidget: PlatformText(
+          axisNameWidget: Text(
             '%',
             style: theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,

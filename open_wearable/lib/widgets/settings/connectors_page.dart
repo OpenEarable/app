@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_wearable/widgets/common/app_text_field.dart';
+import 'package:open_wearable/widgets/common/app_navigation_bar.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:open_wearable/models/connector_settings.dart';
 import 'package:open_wearable/models/network/device_ip_address.dart';
 import 'package:open_wearable/widgets/app_toast.dart';
@@ -306,12 +307,12 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformScaffold(
-      appBar: PlatformAppBar(
+    return Scaffold(
+      appBar: AppNavigationBar(
         title: const Text(ConnectorBranding.pluralLabel),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator.adaptive())
           : ValueListenableBuilder<WebSocketConnectorSettings>(
               valueListenable: ConnectorSettings.webSocketSettingsListenable,
               builder: (context, appliedSettings, _) {
@@ -457,7 +458,7 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                         )
                       : const Icon(Icons.refresh_rounded),
                   tooltip: 'Refresh IP address',
@@ -472,7 +473,7 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: AppTextField(
                     controller: _portController,
                     enabled: !_isSaving,
                     onChanged: _clearValidation,
@@ -485,7 +486,7 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: TextField(
+                  child: AppTextField(
                     controller: _pathController,
                     enabled: !_isSaving,
                     onChanged: _clearValidation,
@@ -515,14 +516,14 @@ class _ConnectorsPageState extends State<ConnectorsPage> {
             Row(
               children: [
                 Expanded(
-                  child: PlatformTextButton(
+                  child: TextButton(
                     onPressed: _isSaving ? null : _resetSettingsToDefaults,
                     child: const Text('Reset to Defaults'),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: PlatformElevatedButton(
+                  child: ElevatedButton(
                     onPressed:
                         _isSaving || !hasPendingChanges ? null : _saveSettings,
                     child: Text(_isSaving ? 'Saving...' : 'Save & Apply'),

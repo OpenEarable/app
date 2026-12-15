@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:open_wearable/apps/widgets/app_compatibility.dart';
 import 'package:open_wearable/apps/widgets/apps_page.dart';
@@ -39,8 +38,7 @@ class AppTile extends StatelessWidget {
                 AppLaunchSession.markAppFlowOpened();
                 Navigator.push(
                   context,
-                  platformPageRoute(
-                    context: context,
+                  MaterialPageRoute(
                     builder: (context) => app.widget,
                   ),
                 ).whenComplete(AppLaunchSession.markAppFlowClosed);
