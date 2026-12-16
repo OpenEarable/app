@@ -65,6 +65,7 @@ dependencies:
   record: ^7.2.0
   path: ^1.9.1
   web: ^1.1.1
+  edge_ml_dart: ^1.1.0
 
 dev_dependencies:
   flutter_test:
